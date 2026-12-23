@@ -2126,6 +2126,8 @@
   /* TOGGLE SWITCHES */
   .habit-toggle-row{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--cream-mid)}
   .habit-toggle-row:last-child{border-bottom:none}
+  .habit-toggle-row:hover .inline-edit-btn{opacity:1}
+  @media (hover: none){.habit-toggle-row .inline-edit-btn{opacity:1}}
   .habit-toggle-label{font-size:14px;color:var(--ink);flex:1}
   .habit-toggle-label.completed{color:var(--sage-mid);font-weight:600}
   .toggle-switch{position:relative;width:44px;height:24px;flex-shrink:0;cursor:pointer}
@@ -4258,6 +4260,8 @@ function addHabit() {
 }
 
 function deleteHabit(id) {
+  const h = S.habits.find(h => h.id === id);
+  if (!h || !confirm('Delete the habit "' + h.label + '"? Its history is removed too.')) return;
   S.habits = S.habits.filter(h => h.id !== id);
   save(); renderHabits();
 }
