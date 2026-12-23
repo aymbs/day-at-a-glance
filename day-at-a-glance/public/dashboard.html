@@ -2519,11 +2519,113 @@
   .cl-nudge .grow { flex:1; min-width:0; }
   .cl-nudge small { display:block; color:var(--ink3); font-size:11.5px; margin-top:1px; }
   .cl-foot { text-align:center; font-family:var(--font-display); font-style:italic; font-size:17px; color:var(--ink2); margin:22px 0 6px; }
+
+  /* ══ THEME: DISCO HOUR ══
+     Active when <html data-theme="disco">. Re-maps the palette variables, so the
+     original marble look stays intact underneath (Settings → Look). */
+  #disco-bg { display: none; }
+  html[data-theme="disco"] {
+    color-scheme: dark;
+    --sage:       #6fe6df;
+    --sage-mid:   #45d0c8;
+    --sage-light: #2a6b74;
+    --sage-soft:  rgba(111,230,223,0.13);
+    --blush:      #ff9ccb;
+    --blush-mid:  #ff5fa8;
+    --blush-soft: rgba(255,95,168,0.14);
+    --blush-deep: #ff7ab8;
+    --cream:      rgba(255,255,255,0.06);
+    --cream-mid:  rgba(255,255,255,0.11);
+    --cream-dark: rgba(255,255,255,0.20);
+    --gold:       #ffd27a;
+    --gold-soft:  rgba(255,210,122,0.15);
+    --gold-mid:   #ffdf9a;
+    --bark:       #fbf5ff;
+    --bark-light: #c9b2ff;
+    --bark-soft:  rgba(201,178,255,0.15);
+    --ink:        #fbf5ff;
+    --ink2:       #dccfea;
+    --ink3:       #bfb0d2;
+    --white:      rgba(17,11,27,0.88);
+    --disco-solid: #171020;
+    --disco-on:    #05201f;
+    --amber-soft:  rgba(255,210,122,0.14);
+  }
+  html[data-theme="disco"] { background: #0c0814; }
+  html[data-theme="disco"] body { background: none; } /* must stay clear: #disco-bg sits behind it */
+  html[data-theme="disco"] #disco-bg { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  #disco-bg img, #disco-bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 0; }
+  #disco-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(12,8,20,0.78) 25%, rgba(12,8,20,0) 62%), linear-gradient(to bottom, rgba(12,8,20,0) 45%, rgba(12,8,20,0.7)); }
+  /* Only the Daily view gets the full light show; working pages are calmer */
+  html[data-theme="disco"] body:not(:has(#view-daily.active)) #disco-bg::after { background: rgba(12,8,20,0.66); }
+  html[data-theme="disco"] #sidebar { background: rgba(10,6,18,0.86); border-right: 1px solid rgba(255,255,255,0.08); }
+  html[data-theme="disco"] .nav-section-label { color: rgba(255,255,255,0.6); }
+  html[data-theme="disco"] .nav-item { color: rgba(255,255,255,0.8); }
+  html[data-theme="disco"] .nav-item.active { color: #fff; }
+  html[data-theme="disco"] .sidebar-brand .brand-date, html[data-theme="disco"] .gcal-status { color: rgba(255,255,255,0.7); }
+  html[data-theme="disco"] #main { background: none; }
+  /* Daily view opens on the ball */
+  html[data-theme="disco"] #view-daily .page-header { min-height: min(44vh, 400px); display: flex; flex-direction: column; justify-content: flex-start; }
+  html[data-theme="disco"] #view-daily .page-header > * { max-width: min(520px, 48%); }
+  html[data-theme="disco"] #view-daily .page-header h2 { font-size: clamp(40px, 4.6vw, 64px); line-height: 1; margin-bottom: 8px; }
+  html[data-theme="disco"] #view-daily #daily-quote { font-size: 19px !important; opacity: 1 !important; border-left-color: var(--blush-mid) !important; }
+  html[data-theme="disco"] .page-header .sub { color: var(--ink2); }
+  /* Tinted panels sit over the photo, so give them a solid base */
+  html[data-theme="disco"] .intention-card, html[data-theme="disco"] .pomodoro-card, html[data-theme="disco"] .pg-daily, html[data-theme="disco"] .pg-hero, html[data-theme="disco"] .cl-hero {
+    background: linear-gradient(135deg, rgba(111,230,223,0.16), rgba(255,95,168,0.18)), rgba(17,11,27,0.9);
+    border-color: rgba(111,230,223,0.35);
+  }
+  html[data-theme="disco"] .cl-card.daily { background: linear-gradient(135deg, rgba(111,230,223,0.22), rgba(201,178,255,0.16)), rgba(17,11,27,0.92); border-color: rgba(111,230,223,0.45); }
+  html[data-theme="disco"] .page-header .nav-arrow, html[data-theme="disco"] .page-header .today-pill,
+  html[data-theme="disco"] .pg-week-btn:not(.active):not(.done), html[data-theme="disco"] .cl-tab:not(.active) { background-color: rgba(17,11,27,0.88); }
+  html[data-theme="disco"] .goal-card, html[data-theme="disco"] .cs-card, html[data-theme="disco"] .day-col-w { background-color: rgba(17,11,27,0.88); }
+  /* Anything floating above other content must be opaque */
+  html[data-theme="disco"] #edit-modal > div, html[data-theme="disco"] #goodreads-modal > div,
+  html[data-theme="disco"] .book-modal, html[data-theme="disco"] .wo-type-picker, html[data-theme="disco"] .sticky-add-bar { background: var(--disco-solid) !important; }
+  html[data-theme="disco"] #edit-modal, html[data-theme="disco"] #goodreads-modal { background: rgba(0,0,0,0.65) !important; }
+  html[data-theme="disco"] select option { background: var(--disco-solid); color: var(--ink); }
+  html[data-theme="disco"] ::placeholder { color: var(--ink3); opacity: 1; }
+  html[data-theme="disco"] .mobile-menu-btn { background: var(--disco-solid); color: var(--ink); }
+  /* The accents are bright here, so text on top of them goes dark */
+  html[data-theme="disco"] :is(.btn-add, .save-settings-btn, .gcal-connect-btn, .inline-save-btn, .book-result-add, .sticky-fab, .sync-toast, .pom-btn.primary, .task-item.done .check-ring,
+    .ms-day.today-d, .pg-week-btn.active, .pg-set.on, .cl-tab.active, .cons-chip.full, .cl-chip.full, .book-modal-btn.primary),
+  html[data-theme="disco"] :is(.pg-day, .pg-daily).done .pg-prog,
+  html[data-theme="disco"] .today-pill:hover, html[data-theme="disco"] .book-done-btn:hover,
+  html[data-theme="disco"] .cl-item input:checked + .cl-box::after,
+  html[data-theme="disco"] [style*="background:var(--sage);color:white"] { color: var(--disco-on) !important; }
+  html[data-theme="disco"] #task-form, html[data-theme="disco"] #wpri-form { background: var(--cream); }
+  html[data-theme="disco"] .carried-badge { color: var(--gold); border-color: rgba(255,210,122,0.35); }
+  html[data-theme="disco"] .task-item.done { opacity: 0.62; }
+  html[data-theme="disco"] .gi-mind { background: var(--gold-soft); color: var(--gold); }
+  html[data-theme="disco"] .card:hover { box-shadow: 0 6px 28px rgba(255,95,168,0.22), 0 2px 8px rgba(0,0,0,0.4) !important; }
+  /* Sticky notes stay paper: give them the original palette back */
+  html[data-theme="disco"] .sticky-note {
+    color-scheme: light;
+    --sage: #1a4a35; --sage-mid: #2d6e52; --sage-light: #5a9e7a; --sage-soft: #e8f2ec;
+    --blush-mid: #e07090; --blush-soft: #fdf0f4; --blush-deep: #c04070;
+    --cream: #f7f3ec; --cream-mid: #ede7db; --cream-dark: #d6cebe;
+    --bark: #1a1a2e; --ink: #2a2118; --ink2: #6b5a4a; --ink3: #7d6c5d; --white: #fff;
+    color: var(--ink);
+  }
+  @media (max-width: 768px) {
+    #disco-bg img { object-position: 74% 0; }
+    html[data-theme="disco"] #disco-bg::after { background: linear-gradient(to bottom, rgba(12,8,20,0.55), rgba(12,8,20,0.8)); }
+    html[data-theme="disco"] #view-daily .page-header { min-height: 0; }
+    html[data-theme="disco"] #view-daily .page-header > * { max-width: 100%; }
+    html[data-theme="disco"] #view-daily .page-header h2 { font-size: 40px; }
+  }
 </style>
+<script>
+/* Set the look before first paint so it never flashes */
+try { if ((localStorage.getItem('dashboard_theme') || 'disco') === 'disco') document.documentElement.setAttribute('data-theme', 'disco'); } catch (e) { document.documentElement.setAttribute('data-theme', 'disco'); }
+</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 </head>
 <body>
+
+<!-- Disco Hour background (applyLook() adds the video) -->
+<div id="disco-bg" aria-hidden="true"><img src="disco-poster.jpg" alt=""></div>
 
 <!-- SIDEBAR -->
 <nav id="sidebar" role="navigation" aria-label="Dashboard navigation">
@@ -2933,6 +3035,21 @@
             <input class="settings-input" id="set-title" placeholder="POV: a vc baddie's life" />
           </div>
           <button class="save-settings-btn" onclick="saveSettings()">Save settings</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="ti ti-palette" aria-hidden="true"></i> Look</div>
+        </div>
+        <div class="card-body">
+          <div class="settings-row">
+            <div><div class="settings-label">Theme</div><div class="settings-sub">Saved on this device only</div></div>
+            <select class="settings-input" id="look-theme" aria-label="Theme" onchange="setLook('dashboard_theme', this.value)"><option value="disco">Disco Hour</option><option value="marble">Marble</option></select>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Spinning disco ball</div><div class="settings-sub">Off shows a still photo</div></div>
+            <select class="settings-input" id="look-motion" aria-label="Spinning disco ball" onchange="setLook('dashboard_motion', this.value)"><option value="on">On</option><option value="off">Off</option></select>
+          </div>
         </div>
       </div>
       <div class="card">
@@ -6919,6 +7036,52 @@ syncNow(); // safe to call automatically: merges rather than overwrites
 
 
 updateStickyCount();
+
+// ──────────────────────────────────────────
+// LOOK: DISCO HOUR / MARBLE
+// Device-local on purpose: these keys live outside S, so sync never sees them.
+// ──────────────────────────────────────────
+function lookGet(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
+function lookSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+
+function applyLook() {
+  var theme = lookGet('dashboard_theme', 'disco');
+  var motion = lookGet('dashboard_motion', 'on');
+  if (theme === 'disco') document.documentElement.setAttribute('data-theme', 'disco');
+  else document.documentElement.removeAttribute('data-theme');
+
+  var themeSel = document.getElementById('look-theme');
+  var motionSel = document.getElementById('look-motion');
+  if (themeSel) themeSel.value = theme;
+  if (motionSel) { motionSel.value = motion; motionSel.disabled = theme !== 'disco'; }
+
+  // Phones and data-saver get the still photo and never download the video.
+  var small = window.matchMedia('(max-width: 768px)').matches;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var saver = !!(navigator.connection && navigator.connection.saveData);
+  var wantVideo = theme === 'disco' && motion === 'on' && !small && !calm && !saver;
+  var box = document.getElementById('disco-bg');
+  if (!box) return;
+  var vid = box.querySelector('video');
+  if (wantVideo && !vid) {
+    vid = document.createElement('video');
+    vid.muted = true; vid.loop = true; vid.playsInline = true;
+    vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
+    vid.src = 'disco-loop.mp4';
+    vid.onerror = function() { vid.remove(); };
+    box.appendChild(vid);
+  }
+  if (!wantVideo && vid) { vid.pause(); vid.remove(); vid = null; }
+  if (vid) {
+    if (document.hidden) vid.pause();
+    else { var p = vid.play(); if (p && p.catch) p.catch(function() {}); }
+  }
+}
+function setLook(key, value) { lookSet(key, value); applyLook(); }
+document.addEventListener('visibilitychange', applyLook);
+window.matchMedia('(max-width: 768px)').addEventListener('change', applyLook);
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', applyLook);
+applyLook();
 </script>
 <!-- ── STICKY NOTES WIDGET ── -->
 <div id="sticky-widget">

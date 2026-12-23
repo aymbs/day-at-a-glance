@@ -54,6 +54,8 @@ Daily view (tasks with carryover, habits, workout log, intention, quote, calenda
 - **Sticky notes are resizable** via CSS `resize: both`. A `ResizeObserver` saves each note's size to `n.w` / `n.h`.
 - Book search uses the Open Library API. Books with no page count return 0, so the add-book modal accepts both current and total pages.
 
+- **Look (themes).** Two themes: **Disco Hour** (default, `<html data-theme="disco">`) and the original **Marble** (no attribute). Disco re-maps the `:root` palette variables, so new UI should use the variables, never hardcoded colors. The accents are bright in Disco, so any new element with white text on `--sage`, `--sage-mid` or `--blush-deep` must be added to the "text on top of them goes dark" selector list. Background is `#disco-bg`: `disco-poster.jpg` always, and `applyLook()` adds `disco-loop.mp4` on desktop only (never on phones, with reduced motion, or with data saver). `body` must stay transparent in Disco or it covers the background. Settings → Look saves to the device-local keys `dashboard_theme` and `dashboard_motion`, deliberately outside `S`, so sync never touches them. Sticky notes keep the original light palette on purpose.
+
 ## Hard-won lessons
 
 - **Deleting a carried-over task copy is not enough.** The original on the past date must go too, or `carryOverTasks()` recreates it next load. `S._deletedLabels` tracks deleted labels to prevent this.
@@ -68,4 +70,4 @@ Daily view (tasks with carryover, habits, workout log, intention, quote, calenda
 - Name: **Aymbré**
 - Title: **POV: a vc baddie's life**
 - Both are hardcoded defaults and must never be overwritten with empty values.
-- Match the existing palette and type (CSS variables in `:root`: sage, blush, cream, gold; Cormorant Garamond display, Jost body, DM Mono).
+- Match the existing palette and type (CSS variables in `:root`: sage, blush, cream, gold, re-mapped per theme; Cormorant Garamond display, Jost body, DM Mono).
