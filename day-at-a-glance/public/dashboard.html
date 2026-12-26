@@ -350,6 +350,22 @@
   .p-med  { background: var(--bark-light); }
   .p-low  { background: var(--sage-mid); }
 
+  /* ── TASK LISTS ── */
+  .task-list-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .task-list-tab { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-body); font-size: 12px; font-weight: 500; padding: 6px 13px; border-radius: 20px; border: 1px solid var(--cream-dark); background: var(--cream); color: var(--ink2); cursor: pointer; transition: all 0.15s; }
+  .task-list-tab:hover { border-color: var(--sage-mid); color: var(--sage); }
+  .task-list-tab.active { background: var(--sage); border-color: var(--sage); color: white; }
+  .task-list-count { font-family: var(--font-mono); font-size: 10px; opacity: 0.75; }
+  .task-list-pick { appearance: none; -webkit-appearance: none; field-sizing: content; text-align: center; cursor: pointer; }
+  .task-list-pick:hover { border-color: var(--sage-mid); color: var(--sage); }
+  .task-list-pick.unfiled { border-style: dashed; background: transparent; }
+  /* On phones the name gets its own line, so the two dropdowns and Add stay on the card */
+  @media (max-width: 768px) {
+    #task-form { flex-wrap: wrap; }
+    #task-input { min-width: 100%; }
+    #task-tag { flex: 1; }
+  }
+
   /* ── ADD FORM ── */
   .add-form {
     display: none;
@@ -2590,7 +2606,7 @@
   html:is([data-theme="disco"], [data-theme="dusk"]) .mobile-menu-btn { background: var(--disco-solid); color: var(--ink); }
   /* The accents are bright here, so text on top of them goes dark */
   html:is([data-theme="disco"], [data-theme="dusk"]) :is(.btn-add, .save-settings-btn, .gcal-connect-btn, .inline-save-btn, .book-result-add, .sticky-fab, .sticky-note-count, .sync-toast, .pom-btn.primary, .task-item.done .check-ring,
-    .ms-day.today-d, .pg-week-btn.active, .pg-set.on, .cl-tab.active, .cons-chip.full, .cl-chip.full, .book-modal-btn.primary),
+    .ms-day.today-d, .pg-week-btn.active, .pg-set.on, .cl-tab.active, .cons-chip.full, .cl-chip.full, .book-modal-btn.primary, .task-list-tab.active),
   html:is([data-theme="disco"], [data-theme="dusk"]) :is(.pg-day, .pg-daily).done .pg-prog,
   html:is([data-theme="disco"], [data-theme="dusk"]) .today-pill:hover, html:is([data-theme="disco"], [data-theme="dusk"]) .book-done-btn:hover,
   html:is([data-theme="disco"], [data-theme="dusk"]) .cl-item input:checked + .cl-box::after,
@@ -2827,6 +2843,7 @@ if (lookFirst !== 'marble') document.documentElement.setAttribute('data-theme', 
           </div>
         </div>
         <div class="card-body">
+          <div class="task-list-tabs" id="task-list-tabs" role="group" aria-label="Task lists"></div>
           <div class="stat-row">
             <div class="stat-pill"><div class="stat-num" id="s-done">0</div><div class="stat-lbl">Done</div></div>
             <div class="stat-pill"><div class="stat-num" id="s-left">0</div><div class="stat-lbl">Left</div></div>
@@ -2841,7 +2858,13 @@ if (lookFirst !== 'marble') document.documentElement.setAttribute('data-theme', 
             <option value="med" selected>Med</option>
             <option value="low">Low</option>
           </select>
-          <input id="task-tag" placeholder="tag" style="width:80px;" />
+          <select id="task-tag" aria-label="List">
+            <option value="">No list</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="BLCK VC">BLCK VC</option>
+            <option value="HOA">HOA</option>
+          </select>
           <button class="btn-add" onclick="addTask()">Add</button>
         </div>
       </div>
@@ -3700,6 +3723,40 @@ let _idCounter = Date.now();
 // ── VIEW DATE STATE ──
 let viewDayOffset = 0;   // 0 = today, -1 = yesterday, etc.
 let taskSortMode = 'manual';
+
+// ── TASK LISTS ──
+// A task's list lives in its existing `tag` field, so it syncs and carries over.
+// The selected tab is device-local, outside S. The add form's <select> mirrors these names.
+var TASK_LISTS = [
+  { key: 'work',     name: 'Work' },
+  { key: 'personal', name: 'Personal' },
+  { key: 'blckvc',   name: 'BLCK VC' },
+  { key: 'hoa',      name: 'HOA' }
+];
+function taskListKey(tag) {
+  var k = String(tag || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (k === 'blck') k = 'blckvc';
+  return TASK_LISTS.some(function(l) { return l.key === k; }) ? k : '';
+}
+function taskListName(key) {
+  var found = TASK_LISTS.find(function(l) { return l.key === key; });
+  return found ? found.name : '';
+}
+// Same wording means the same task, unless the two are filed in different lists
+function sameTask(a, b) {
+  if (a.label.toLowerCase().trim() !== b.label.toLowerCase().trim()) return false;
+  var la = taskListKey(a.tag), lb = taskListKey(b.tag);
+  return !la || !lb || la === lb;
+}
+var taskListView = 'all';
+try { taskListView = localStorage.getItem('dashboard_task_list') || 'all'; } catch (e) {}
+if (taskListView !== 'all' && !taskListName(taskListView)) taskListView = 'all';
+function inTaskView(t) { return taskListView === 'all' || taskListKey(t.tag) === taskListView; }
+function syncTaskFormList() {
+  var sel = document.getElementById('task-tag');
+  if (sel) sel.value = taskListName(taskListView);
+}
+syncTaskFormList();
 let dragSrcId = null;
 let viewWeekOffset = 0;  // 0 = this week
 let viewMonthOffset = 0; // 0 = this month
@@ -3819,17 +3876,18 @@ function clearExpiredCarriedTasks() {
 // (label, date) collapses any of those back to one, regardless of how the
 // duplicate id came to exist.
 function dedupeTasks() {
-  var seen = {};
+  var seen = Object.create(null);
   var deduped = [];
   S.tasks.forEach(function(t) {
     var key = t.label.toLowerCase().trim() + '|' + t.date;
-    var existing = seen[key];
-    if (!existing) {
-      seen[key] = t;
+    var group = seen[key] || (seen[key] = []);
+    var i = group.findIndex(function(g) { return sameTask(g, t); });
+    if (i === -1) {
+      group.push(t);
       deduped.push(t);
-    } else if (t.done && !existing.done) {
-      deduped[deduped.indexOf(existing)] = t;
-      seen[key] = t;
+    } else if (t.done && !group[i].done) {
+      deduped[deduped.indexOf(group[i])] = t;
+      group[i] = t;
     }
   });
   if (deduped.length !== S.tasks.length) {
@@ -3847,11 +3905,16 @@ function carryOverTasks() {
   clearExpiredCarriedTasks();
   var todayKey_ = todayKey();
 
-  // Build a set of completed task labels (any date, any copy)
-  var completedLabels = {};
+  // Which tasks have been completed (any date, any copy), and in which list
+  var doneLists = Object.create(null);
   S.tasks.forEach(function(t) {
-    if (t.done) completedLabels[t.label.toLowerCase().trim()] = true;
+    var label = t.label.toLowerCase().trim();
+    if (t.done) (doneLists[label] || (doneLists[label] = [])).push(taskListKey(t.tag));
   });
+  function wasCompleted(t) {
+    var lists = doneLists[t.label.toLowerCase().trim()], k = taskListKey(t.tag);
+    return !!lists && (!k || lists.some(function(x) { return !x || x === k; }));
+  }
 
   // Remove ALL incomplete carried copies of tasks that have been completed anywhere
   var beforeCount = S.tasks.length;
@@ -3860,8 +3923,8 @@ function carryOverTasks() {
     if (!t.carriedFrom) return true;
     // Keep if this carried copy is itself done
     if (t.done) return true;
-    // Remove if any version of this task label is completed
-    if (completedLabels[t.label.toLowerCase().trim()]) return false;
+    // Remove if any version of this task is completed
+    if (wasCompleted(t)) return false;
     return true;
   });
 
@@ -3871,7 +3934,7 @@ function carryOverTasks() {
     if (t.carriedFrom) return true; // already handled above
     if (t.date >= todayKey_) return true; // keep today and future
     // This is an old incomplete task - check if any copy was completed
-    if (completedLabels[t.label.toLowerCase().trim()]) return false;
+    if (wasCompleted(t)) return false;
     return true;
   });
 
@@ -3885,7 +3948,7 @@ function carryOverTasks() {
       t.date < todayKey_ && 
       !t.carriedFrom && 
       !t.preset &&
-      !completedLabels[t.label.toLowerCase().trim()];
+      !wasCompleted(t);
   });
 
   incompletePast.forEach(function(oldTask) {
@@ -4067,7 +4130,9 @@ function renderAll() {
 function renderTasks() {
   const dateKey = viewDateKey();
   const isToday = viewDayOffset === 0;
-  let list = S.tasks.filter(t => t.date === dateKey);
+  const dayTasks = S.tasks.filter(t => t.date === dateKey);
+  renderTaskTabs(dayTasks);
+  let list = dayTasks.filter(inTaskView);
   const el = document.getElementById('task-list');
 
   // Sort
@@ -4093,7 +4158,8 @@ function renderTasks() {
   }
 
   if (!list.length) {
-    el.innerHTML = pastHtml + '<div class="empty">No tasks for this day.</div>';
+    const listName = taskListName(taskListView);
+    el.innerHTML = pastHtml + '<div class="empty">' + (listName ? 'Nothing on your ' + listName + ' list for this day.' : 'No tasks for this day.') + '</div>';
     return;
   }
 
@@ -4113,11 +4179,59 @@ function renderTasks() {
       <div class="check-ring" onclick="event.stopPropagation();${isToday ? 'toggleTask('+t.id+')' : ''}"><i class="ti ti-check" style="font-size:10px;" aria-hidden="true"></i></div>
       <span class="task-label editable-label" onclick="event.stopPropagation();${isToday ? 'inlineEditTask('+t.id+')' : ''}" title="Click to edit">${escHtml(t.label)}</span>
       ${t.carriedFrom ? '<span class="carried-badge">carried over</span>' : ''}
-      ${t.tag ? `<span class="task-tag editable-label" onclick="event.stopPropagation();${isToday ? 'inlineEditTask('+t.id+')' : ''}">${escHtml(t.tag)}</span>` : ''}
+      ${taskListPicker(t, isToday)}
       <div class="priority-pip p-${t.priority}" title="${t.priority} priority"></div>
       <button onclick="event.stopPropagation();deleteTask(${t.id})" class="inline-edit-btn edit-btn" aria-label="Delete task"><i class="ti ti-trash"></i></button>
     </div>
   `).join('');
+}
+
+function renderTaskTabs(dayTasks) {
+  const el = document.getElementById('task-list-tabs');
+  if (!el) return;
+  el.innerHTML = [{ key: 'all', name: 'All' }].concat(TASK_LISTS).map(l => {
+    const open = dayTasks.filter(t => !t.done && (l.key === 'all' || taskListKey(t.tag) === l.key)).length;
+    const on = l.key === taskListView;
+    return `<button type="button" class="task-list-tab${on ? ' active' : ''}" aria-pressed="${on}" onclick="setTaskList('${l.key}')">${l.name}${open ? `<span class="task-list-count">${open}</span>` : ''}</button>`;
+  }).join('');
+}
+
+function setTaskList(view) {
+  taskListView = view;
+  try { localStorage.setItem('dashboard_task_list', view); } catch (e) {}
+  syncTaskFormList();
+  renderTasks(); updateStats();
+}
+
+// <option>s for a task's list. A tag that isn't one of the lists is kept as its own choice.
+function taskListOptions(t, noneLabel) {
+  const key = taskListKey(t.tag);
+  const custom = !key && t.tag && t.tag !== 'task' ? t.tag : '';
+  return `<option value="">${custom ? 'No list' : noneLabel}</option>`
+    + (custom ? `<option value="${escHtml(custom)}" selected>${escHtml(custom)}</option>` : '')
+    + TASK_LISTS.map(l => `<option value="${l.name}"${l.key === key ? ' selected' : ''}>${l.name}</option>`).join('');
+}
+
+function taskListPicker(t, editable) {
+  const current = taskListName(taskListKey(t.tag)) || (t.tag && t.tag !== 'task' ? t.tag : '');
+  if (!editable) return current ? `<span class="task-tag">${escHtml(current)}</span>` : '';
+  return `<select class="task-tag task-list-pick${current ? '' : ' unfiled'}" aria-label="List" onclick="event.stopPropagation()" onchange="moveTask(${t.id}, this.value)">${taskListOptions(t, current ? 'No list' : '+ list')}</select>`;
+}
+
+// Carry-over rebuilds each day's copy from the original, so the original has to move too
+function fileTask(t, tag) {
+  t.tag = tag || 'task';
+  if (t.carriedFrom) {
+    const orig = S.tasks.find(o => o.id === t.carriedFrom);
+    if (orig) orig.tag = t.tag;
+  }
+}
+
+function moveTask(id, tag) {
+  const t = S.tasks.find(x => x.id === id);
+  if (!t) return;
+  fileTask(t, tag);
+  save(); renderTasks(); updateStats();
 }
 
 function handleTaskClick(e, id) {
@@ -4214,15 +4328,14 @@ function toggleTask(id) {
   t.done = !t.done;
   
   if (t.done) {
-    var label = t.label.toLowerCase().trim();
     // If completing a carried copy, also mark the original as done
     if (t.carriedFrom) {
       var orig = S.tasks.find(function(o) { return o.id === t.carriedFrom; });
       if (orig) orig.done = true;
     }
-    // Mark all other incomplete carried copies of this label as done
+    // Mark all other incomplete carried copies of this task as done
     S.tasks.forEach(function(other) {
-      if (other.id !== id && other.label.toLowerCase().trim() === label && !other.done) {
+      if (other.id !== id && !other.done && sameTask(t, other)) {
         other.done = true;
       }
     });
@@ -4261,18 +4374,18 @@ function addTask() {
     label,
     done: false,
     priority: document.getElementById('task-pri').value,
-    tag: document.getElementById('task-tag').value.trim() || 'task',
+    tag: document.getElementById('task-tag').value || 'task',
     date: viewDateKey()
   });
   inp.value = '';
-  document.getElementById('task-tag').value = '';
+  syncTaskFormList();
   save(); renderTasks(); updateStats();
   toggleForm('task-form');
 }
 
 function updateStats() {
   const today = viewDateKey();
-  const list = S.tasks.filter(t => t.date === today);
+  const list = S.tasks.filter(t => t.date === today && inTaskView(t));
   const done = list.filter(t => t.done).length;
   const left = list.filter(t => !t.done).length;
   const pct = list.length ? Math.round((done / list.length) * 100) : 0;
@@ -6401,7 +6514,7 @@ function inlineEditTask(id) {
   row.innerHTML = `
     <div class="inline-edit-row" style="width:100%;">
       <input class="inline-edit-input" id="iet-label-${id}" value="${escHtml(t.label)}" placeholder="Task name" onkeydown="if(event.key==='Enter')saveInlineTask(${id});if(event.key==='Escape')renderTasks();" />
-      <input class="inline-edit-input" id="iet-tag-${id}" value="${escHtml(t.tag||'')}" placeholder="tag" style="max-width:80px;" />
+      <select class="inline-edit-select" id="iet-tag-${id}" aria-label="List">${taskListOptions(t, 'No list')}</select>
       <select class="inline-edit-select" id="iet-pri-${id}">
         <option value="high" ${t.priority==='high'?'selected':''}>High</option>
         <option value="med"  ${t.priority==='med' ?'selected':''}>Med</option>
@@ -6420,9 +6533,9 @@ function saveInlineTask(id) {
   const tag   = document.getElementById('iet-tag-'   + id);
   const pri   = document.getElementById('iet-pri-'   + id);
   if (label) t.label    = label.value.trim() || t.label;
-  if (tag)   t.tag      = tag.value.trim();
+  if (tag)   fileTask(t, tag.value);
   if (pri)   t.priority = pri.value;
-  save(); renderTasks();
+  save(); renderTasks(); updateStats();
 }
 
 function inlineEditReminder(id) {
