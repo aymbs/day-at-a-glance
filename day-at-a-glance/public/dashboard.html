@@ -3957,13 +3957,10 @@ function dedupeTasks() {
   S.tasks.forEach(function(t) {
     var key = t.label.toLowerCase().trim() + '|' + t.date;
     var group = seen[key] || (seen[key] = []);
-    var i = group.findIndex(function(g) { return sameTask(g, t); });
-    if (i === -1) {
+    // Only twins in the same state: an unfinished task re-added after a finished one is not a duplicate
+    if (!group.some(function(g) { return !g.done === !t.done && sameTask(g, t); })) {
       group.push(t);
       deduped.push(t);
-    } else if (t.done && !group[i].done) {
-      deduped[deduped.indexOf(group[i])] = t;
-      group[i] = t;
     }
   });
   if (deduped.length !== S.tasks.length) {
@@ -3981,39 +3978,11 @@ function carryOverTasks() {
   clearExpiredCarriedTasks();
   var todayKey_ = todayKey();
 
-  // Which tasks have been completed (any date, any copy), and in which list
-  var doneLists = Object.create(null);
-  S.tasks.forEach(function(t) {
-    var label = t.label.toLowerCase().trim();
-    if (t.done) (doneLists[label] || (doneLists[label] = [])).push(taskListKey(t.tag));
-  });
-  function wasCompleted(t) {
-    var lists = doneLists[t.label.toLowerCase().trim()], k = taskListKey(t.tag);
-    return !!lists && (!k || lists.some(function(x) { return !x || x === k; }));
-  }
-
-  // Remove ALL incomplete carried copies of tasks that have been completed anywhere
+  // A copy is finished once its original is. Matched by id, NEVER by wording: matching names
+  // silently dropped any repeat task ("weekly review") after it had been ticked once.
+  var finished = new Set(S.tasks.filter(function(t) { return t.done && !t.carriedFrom; }).map(function(t) { return t.id; }));
   var beforeCount = S.tasks.length;
-  S.tasks = S.tasks.filter(function(t) {
-    // Keep non-carried tasks
-    if (!t.carriedFrom) return true;
-    // Keep if this carried copy is itself done
-    if (t.done) return true;
-    // Remove if any version of this task is completed
-    if (wasCompleted(t)) return false;
-    return true;
-  });
-
-  // Also remove old incomplete tasks (not carried) that have been completed via a carried copy
-  S.tasks = S.tasks.filter(function(t) {
-    if (t.done) return true; // keep all done tasks
-    if (t.carriedFrom) return true; // already handled above
-    if (t.date >= todayKey_) return true; // keep today and future
-    // This is an old incomplete task - check if any copy was completed
-    if (wasCompleted(t)) return false;
-    return true;
-  });
-
+  S.tasks = S.tasks.filter(function(t) { return t.done || !t.carriedFrom || !finished.has(t.carriedFrom); });
   if (S.tasks.length !== beforeCount) {
     console.log('Cleaned up ' + (beforeCount - S.tasks.length) + ' completed carried tasks');
   }
@@ -4023,13 +3992,13 @@ function carryOverTasks() {
     return !t.done && 
       t.date < todayKey_ && 
       !t.carriedFrom && 
-      !t.preset &&
-      !wasCompleted(t);
+      !t.preset;
   });
 
   incompletePast.forEach(function(oldTask) {
-    var alreadyCarried = S.tasks.some(function(t) { 
-      return t.carriedFrom === oldTask.id && t.date === todayKey_; 
+    // Also skip if the same unfinished task is already on today, so it shows once
+    var alreadyCarried = S.tasks.some(function(t) {
+      return t.date === todayKey_ && (t.carriedFrom === oldTask.id || (!t.done && sameTask(t, oldTask)));
     });
     if (!alreadyCarried) {
       S.tasks.push({
@@ -4417,13 +4386,17 @@ function toggleTask(id) {
       var orig = S.tasks.find(function(o) { return o.id === t.carriedFrom; });
       if (orig) orig.done = true;
     }
-    // Mark all other incomplete carried copies of this task as done
+    // Close unfinished duplicates up to this date (not ones planned for later days)
     S.tasks.forEach(function(other) {
-      if (other.id !== id && !other.done && sameTask(t, other)) {
+      if (other.id !== id && !other.done && other.date <= t.date && sameTask(t, other)) {
         other.done = true;
       }
     });
     burstConfetti();
+  } else if (t.carriedFrom) {
+    // Otherwise the original stays ticked and this copy vanishes on the next load
+    var original = S.tasks.find(function(o) { return o.id === t.carriedFrom; });
+    if (original) original.done = false;
   }
   save(); renderTasks(); updateStats();
 }
