@@ -3470,9 +3470,10 @@ function listBackups() {
 function populateBackupList() {
   var sel = document.getElementById('backup-select');
   if (!sel) return;
-  var dates = listBackups().filter(function(d) { return d !== todayKey(); });
+  var dates = listBackups().filter(function(d) { return d !== todayKey() && d !== BEFORE_RESTORE; });
+  if (localStorage.getItem(BACKUP_PREFIX + BEFORE_RESTORE)) dates.push(BEFORE_RESTORE);
   sel.innerHTML = dates.length
-    ? dates.map(function(d) { return '<option value="' + d + '">' + d + '</option>'; }).join('')
+    ? dates.map(function(d) { return '<option value="' + d + '">' + (d === BEFORE_RESTORE ? 'Before last restore' : d) + '</option>'; }).join('')
     : '<option value="">No backups yet</option>';
 }
 
@@ -3480,14 +3481,71 @@ function restoreBackup() {
   var sel = document.getElementById('backup-select');
   var d = sel && sel.value;
   if (!d) return;
-  if (!confirm('Replace all current data with the backup from ' + d + '? Your current data will be overwritten.')) return;
+  var name = d === BEFORE_RESTORE ? 'the copy from before your last restore' : 'the backup from ' + d;
+  if (!confirm('Restore ' + name + '? ' + RESTORE_WARNING)) return;
   try {
     var raw = localStorage.getItem(BACKUP_PREFIX + d);
     if (!raw) { alert('That backup could not be found.'); return; }
-    // Backups omit guides; keep the current ones, or sync would read their absence as a deletion.
-    var restored = JSON.parse(raw);
-    restored.guides = S.guides || {};
-    localStorage.setItem(STORE_KEY, JSON.stringify(restored));
+    restoreData(JSON.parse(raw));
+  } catch(e) {
+    alert('Could not restore that backup: ' + e.message);
+  }
+}
+
+// ── RESTORE / IMPORT ──
+// A restore has to survive the sync that runs right after the reload. Writing the old data
+// straight back does not: the merge sees it as unchanged since the last sync and takes the
+// server's newer state. So: sync first (to learn of every deletion), lay the backup over the
+// current data, and drop _syncBase so the backup wins the next merge. Additive on purpose:
+// things added since the backup are kept.
+var BEFORE_RESTORE = 'before-restore';
+var RESTORE_WARNING = 'Everything in it goes back to how it was then, including things you have changed or deleted since, on all your synced devices. Things added since are kept.';
+
+function applyBackup(data, current) {
+  var backup = JSON.parse(JSON.stringify(data));
+  var gone = new Set([].concat(current._deletedIds || [], backup._deletedIds || []));
+  var have = new Set((current.tasks || []).map(function(t) { return t.id; }));
+  var newRoots = new Map();
+  (backup.tasks || []).forEach(function(t) {
+    // Deletion ids are never withdrawn (devices combine them), so a deleted task returns under a new id
+    var root = taskRootId(t);
+    if (gone.has(root)) {
+      if (!newRoots.has(root)) newRoots.set(root, uid());
+      if (t.carriedFrom) {
+        t.carriedFrom = newRoots.get(root);
+        t.id = t.carriedFrom + daysSinceEpoch(t.date) * 1000000;
+      } else {
+        t.id = newRoots.get(root);
+      }
+    }
+    if (!have.has(t.id)) t.restored = true; // exempt from the old name purge
+  });
+  var merged = syncMergeState({}, buildSyncSlice(backup), buildSyncSlice(current));
+  var out = Object.assign({}, current, backup, merged);
+  // Copies carried forward since the backup follow their restored original (edits and completion too)
+  var inBackup = new Set((backup.tasks || []).map(function(t) { return t.id; }));
+  var originals = new Map((backup.tasks || []).filter(function(t) { return !t.carriedFrom; }).map(function(t) { return [t.id, t]; }));
+  out.tasks.forEach(function(t) {
+    var o = t.carriedFrom && !inBackup.has(t.id) && originals.get(t.carriedFrom);
+    if (o) { t.label = o.label; t.tag = o.tag; t.priority = o.priority; t.done = o.done; }
+  });
+  out.settings.gcalToken = current.settings.gcalToken;
+  out.settings.gcalConnected = current.settings.gcalConnected;
+  return out;
+}
+
+async function restoreData(data) {
+  while (_syncInFlight) await new Promise(function(r) { setTimeout(r, 200); });
+  await syncNow(); // picks up deletions made elsewhere and leaves today's state on the server
+  var offline = !!_lastSyncError;
+  if (offline && !confirm('Sync can\'t be reached (' + _lastSyncError + '). Restore on this device anyway? The next sync may undo parts of it.')) return;
+  try {
+    localStorage.setItem(BACKUP_PREFIX + BEFORE_RESTORE, JSON.stringify(Object.assign({}, S, { guides: {} })));
+    var next = applyBackup(data, S);
+    // Only let the backup override the server when we have just seen the server
+    if (offline) next._syncBase = S._syncBase; else delete next._syncBase;
+    localStorage.setItem(STORE_KEY, JSON.stringify(next));
+    S = next; // a late save() must not put the old data back before the page reloads
     location.reload();
   } catch(e) {
     alert('Could not restore that backup: ' + e.message);
@@ -3971,6 +4029,7 @@ function carryOverTasks() {
         date: todayKey_,
         carriedFrom: oldTask.id,
         carriedDate: oldTask.date,
+        restored: oldTask.restored,
       });
     }
   });
@@ -4063,7 +4122,7 @@ function purgeBlacklistedTasks() {
   var oldNames = new Set(DELETED_TASK_BLACKLIST.concat(S._deletedLabels || []));
   S.tasks = removeDeletedTasks(S.tasks, S._deletedIds).filter(function(t) {
     var created = t.carriedDate || t.date;
-    return !(created < NAME_PURGE_BEFORE && oldNames.has(t.label.toLowerCase().trim()));
+    return !!t.restored || !(created < NAME_PURGE_BEFORE && oldNames.has(t.label.toLowerCase().trim()));
   });
   if (S.tasks.length !== before) {
     console.log('Purged ' + (before - S.tasks.length) + ' blacklisted tasks');
@@ -5106,9 +5165,8 @@ function importData(inputEl) {
         alert('That file does not look like a dashboard export.');
         return;
       }
-      if (!confirm('Replace all current data with this backup?')) return;
-      localStorage.setItem(STORE_KEY, JSON.stringify(data));
-      location.reload();
+      if (!confirm('Restore from this file? ' + RESTORE_WARNING)) return;
+      restoreData(data);
     } catch(e) {
       alert('Could not read that file: ' + e.message);
     }
