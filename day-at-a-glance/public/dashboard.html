@@ -204,8 +204,17 @@
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .col-span-2 { grid-column: span 2; }
   .stack { display: flex; flex-direction: column; gap: 16px; }
-  .daily-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
-  @media (max-width: 1000px) { .daily-top { grid-template-columns: minmax(0, 1fr); } }
+  .daily-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+  .daily-col > .card:last-child { flex: 1 0 auto; } /* the last card fills its column */
+  .d-workout, .d-workout > .card-body, #daily-workout-log { display: flex; flex-direction: column; }
+  .d-workout > .card-body, #daily-workout-log, #wo-log-detail { flex: 1 0 auto; }
+  /* one column: keep tasks, habits, events, workout, reading */
+  @media (max-width: 1000px) {
+    .daily-cols { grid-template-columns: minmax(0, 1fr); }
+    .daily-col { display: contents; }
+    .daily-col > .card:last-child { flex: none; }
+    .d-tasks { order: 1; } .d-habits { order: 2; } .d-events { order: 3; } .d-workout { order: 4; } .d-reading { order: 5; }
+  }
 
   /* ── CARDS ── */
   .card {
@@ -2880,51 +2889,61 @@ if (lookFirst !== 'marble') document.documentElement.setAttribute('data-theme', 
         <div class="intention-text" id="intention" contenteditable="true" spellcheck="false"></div>
       </div>
 
-      <!-- Tasks on the left, habits and events beside them -->
-      <div class="daily-top">
-        <!-- Stats + Tasks -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title"><i class="ti ti-circle-check" aria-hidden="true"></i> Tasks</div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <div id="task-sort-btns" style="display:flex;gap:3px;background:var(--cream);border:1px solid var(--cream-dark);border-radius:var(--r-sm);padding:2px;">
-                <button onclick="setTaskSort('manual')" id="ts-manual" class="task-sort-btn active" title="Custom order (drag to reorder)"><i class="ti ti-grip-vertical"></i></button>
-                <button onclick="setTaskSort('priority')" id="ts-priority" class="task-sort-btn" title="Sort by priority"><i class="ti ti-arrow-up-circle"></i></button>
-                <button onclick="setTaskSort('alpha')" id="ts-alpha" class="task-sort-btn" title="Sort alphabetically"><i class="ti ti-sort-ascending-letters"></i></button>
+      <!-- Two columns that end on the same line, so no card leaves a gap under it -->
+      <div class="daily-cols">
+        <div class="stack daily-col">
+          <!-- Stats + Tasks -->
+          <div class="card d-tasks">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-circle-check" aria-hidden="true"></i> Tasks</div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div id="task-sort-btns" style="display:flex;gap:3px;background:var(--cream);border:1px solid var(--cream-dark);border-radius:var(--r-sm);padding:2px;">
+                  <button onclick="setTaskSort('manual')" id="ts-manual" class="task-sort-btn active" title="Custom order (drag to reorder)"><i class="ti ti-grip-vertical"></i></button>
+                  <button onclick="setTaskSort('priority')" id="ts-priority" class="task-sort-btn" title="Sort by priority"><i class="ti ti-arrow-up-circle"></i></button>
+                  <button onclick="setTaskSort('alpha')" id="ts-alpha" class="task-sort-btn" title="Sort alphabetically"><i class="ti ti-sort-ascending-letters"></i></button>
+                </div>
+                <button class="icon-btn" onclick="toggleForm('task-form')" aria-label="Add task"><i class="ti ti-plus" aria-hidden="true"></i></button>
               </div>
-              <button class="icon-btn" onclick="toggleForm('task-form')" aria-label="Add task"><i class="ti ti-plus" aria-hidden="true"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="task-list-tabs" id="task-list-tabs" role="group" aria-label="Task lists"></div>
+              <div class="stat-row">
+                <div class="stat-pill"><div class="stat-num" id="s-done">0</div><div class="stat-lbl">Done</div></div>
+                <div class="stat-pill"><div class="stat-num" id="s-left">0</div><div class="stat-lbl">Left</div></div>
+                <div class="stat-pill"><div class="stat-num" id="s-pct">0%</div><div class="stat-lbl">Progress</div></div>
+              </div>
+              <div id="task-list"></div>
+            </div>
+            <div class="add-form" id="task-form" style="display:flex;">
+              <input id="task-input" placeholder="Task name…" style="flex:1;" onkeydown="if(event.key==='Enter')addTask()" />
+              <select id="task-pri">
+                <option value="high">High</option>
+                <option value="med" selected>Med</option>
+                <option value="low">Low</option>
+              </select>
+              <select id="task-tag" aria-label="List">
+                <option value="">No list</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+                <option value="BLCK VC">BLCK VC</option>
+                <option value="HOA">HOA</option>
+              </select>
+              <button class="btn-add" onclick="addTask()">Add</button>
             </div>
           </div>
-          <div class="card-body">
-            <div class="task-list-tabs" id="task-list-tabs" role="group" aria-label="Task lists"></div>
-            <div class="stat-row">
-              <div class="stat-pill"><div class="stat-num" id="s-done">0</div><div class="stat-lbl">Done</div></div>
-              <div class="stat-pill"><div class="stat-num" id="s-left">0</div><div class="stat-lbl">Left</div></div>
-              <div class="stat-pill"><div class="stat-num" id="s-pct">0%</div><div class="stat-lbl">Progress</div></div>
+
+          <!-- Today's Workout -->
+          <div class="card d-workout">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-barbell" aria-hidden="true"></i> Today's workout</div>
             </div>
-            <div id="task-list"></div>
-          </div>
-          <div class="add-form" id="task-form" style="display:flex;">
-            <input id="task-input" placeholder="Task name…" style="flex:1;" onkeydown="if(event.key==='Enter')addTask()" />
-            <select id="task-pri">
-              <option value="high">High</option>
-              <option value="med" selected>Med</option>
-              <option value="low">Low</option>
-            </select>
-            <select id="task-tag" aria-label="List">
-              <option value="">No list</option>
-              <option value="Work">Work</option>
-              <option value="Personal">Personal</option>
-              <option value="BLCK VC">BLCK VC</option>
-              <option value="HOA">HOA</option>
-            </select>
-            <button class="btn-add" onclick="addTask()">Add</button>
+            <div class="card-body" id="daily-workout-log"></div>
           </div>
         </div>
 
-        <div class="stack">
+        <div class="stack daily-col">
           <!-- Habits -->
-          <div class="card">
+          <div class="card d-habits">
             <div class="card-header">
               <div class="card-title"><i class="ti ti-repeat" aria-hidden="true"></i> <span>Daily</span> habits</div>
               <button class="icon-btn" onclick="toggleForm('habit-form')" aria-label="Add habit"><i class="ti ti-plus" aria-hidden="true"></i></button>
@@ -2937,7 +2956,7 @@ if (lookFirst !== 'marble') document.documentElement.setAttribute('data-theme', 
           </div>
 
           <!-- Today's Calendar Events -->
-          <div class="card">
+          <div class="card d-events">
             <div class="card-header">
               <div class="card-title"><i class="ti ti-calendar-event" aria-hidden="true"></i> Today's events</div>
               <button class="icon-btn" onclick="refreshCalendar()" aria-label="Refresh calendar" title="Refresh"><i class="ti ti-refresh" aria-hidden="true"></i></button>
@@ -2946,34 +2965,24 @@ if (lookFirst !== 'marble') document.documentElement.setAttribute('data-theme', 
               <div class="empty">Connect Google Calendar in Settings to see your events here.</div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <!-- Today's Workout -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title"><i class="ti ti-barbell" aria-hidden="true"></i> Today's workout</div>
-          </div>
-          <div class="card-body" id="daily-workout-log"></div>
-        </div>
-
-        <!-- Books -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title"><i class="ti ti-books" aria-hidden="true"></i> Currently reading</div>
-            <div style="display:flex;gap:6px;">
-              <button class="icon-btn" onclick="showGoodreadsModal()" aria-label="Import from Goodreads" title="Import from Goodreads CSV"><i class="ti ti-upload" aria-hidden="true"></i></button>
-              <button class="icon-btn" onclick="toggleBookForm()" aria-label="Add book"><i class="ti ti-plus" aria-hidden="true"></i></button>
+          <!-- Books -->
+          <div class="card d-reading">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-books" aria-hidden="true"></i> Currently reading</div>
+              <div style="display:flex;gap:6px;">
+                <button class="icon-btn" onclick="showGoodreadsModal()" aria-label="Import from Goodreads" title="Import from Goodreads CSV"><i class="ti ti-upload" aria-hidden="true"></i></button>
+                <button class="icon-btn" onclick="toggleBookForm()" aria-label="Add book"><i class="ti ti-plus" aria-hidden="true"></i></button>
+              </div>
             </div>
-          </div>
-          <div class="card-body" id="books-list-daily"></div>
-          <div class="book-add-form" id="book-add-form">
-            <div class="book-search-wrap">
-              <i class="ti ti-search book-search-icon" aria-hidden="true"></i>
-              <input id="book-search-input" class="book-search-input" placeholder="Search for a book by title…" oninput="debounceBookSearch()" onkeydown="if(event.key==='Escape'){toggleBookForm();}" autocomplete="off" />
+            <div class="card-body" id="books-list-daily"></div>
+            <div class="book-add-form" id="book-add-form">
+              <div class="book-search-wrap">
+                <i class="ti ti-search book-search-icon" aria-hidden="true"></i>
+                <input id="book-search-input" class="book-search-input" placeholder="Search for a book by title…" oninput="debounceBookSearch()" onkeydown="if(event.key==='Escape'){toggleBookForm();}" autocomplete="off" />
+              </div>
+              <div id="book-search-results" class="book-search-results"></div>
             </div>
-            <div id="book-search-results" class="book-search-results"></div>
           </div>
         </div>
       </div>
