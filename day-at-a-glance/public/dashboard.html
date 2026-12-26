@@ -2656,6 +2656,7 @@
     --ink:        #0b3342;
     --ink2:       #33525e;
     --ink3:       #4d6873;
+    --white:      rgba(255,255,255,0.74); /* cards let the photo through */
     background: #cfe6ee;
   }
   html[data-theme="lemon"] body { background: none; } /* must stay clear: #look-bg sits behind it */
@@ -2663,7 +2664,7 @@
   /* The photo starts at the sidebar and rides up a little, so the sea shows above the cards */
   html[data-theme="lemon"] #look-bg img, html[data-theme="lemon"] #look-bg video { left: var(--sidebar-w); top: -10%; width: calc(100% - var(--sidebar-w)); height: 112%; object-position: 0 50%; }
   html[data-theme="lemon"] #look-bg::after { background: linear-gradient(to right, rgba(240,248,250,0.5) var(--sidebar-w), rgba(240,248,250,0) 58%); }
-  html[data-theme="lemon"] body:not(:has(#view-daily.active)) #look-bg::after { background: rgba(238,247,249,0.8); }
+  html[data-theme="lemon"] body:not(:has(#view-daily.active)) #look-bg::after { background: rgba(238,247,249,0.62); }
   html[data-theme="lemon"] #sidebar { background: linear-gradient(165deg, #0a4355 0%, #0b5a6e 65%, #083444 100%); }
   html[data-theme="lemon"] .nav-section-label { color: rgba(255,255,255,0.72); }
   html[data-theme="lemon"] .nav-item { color: rgba(255,255,255,0.88); }
@@ -2677,7 +2678,10 @@
   html[data-theme="lemon"] .page-header .sub { color: var(--ink2); }
   html[data-theme="lemon"] .page-header .nav-arrow, html[data-theme="lemon"] .page-header .today-pill { background-color: #fff; }
   html[data-theme="lemon"] .page-header .today-pill:hover { background-color: var(--sage); }
-  html[data-theme="lemon"] .intention-card { background: linear-gradient(135deg, #e3f4f6, #fff6d6); border-color: #9fcdd6; }
+  html[data-theme="lemon"] .intention-card { background: linear-gradient(135deg, rgba(227,244,246,0.76), rgba(255,246,214,0.76)); border-color: #9fcdd6; }
+  html[data-theme="lemon"] .stat-pill { background: rgba(243,248,249,0.6); }
+  /* Anything floating over other content stays solid */
+  html[data-theme="lemon"] :is(#edit-modal, #goodreads-modal, .book-modal, .wo-type-picker, #sticky-widget) { --white: #fff; }
   html[data-theme="lemon"] .card:hover { box-shadow: 0 6px 24px rgba(11,90,110,0.16), 0 2px 6px rgba(11,90,110,0.08) !important; }
   html[data-theme="lemon"] ::placeholder { color: var(--ink3); opacity: 1; }
   @media (max-width: 768px) {
@@ -2732,13 +2736,18 @@
   .mood-btn[aria-pressed="true"] { border-color: var(--sage); background: var(--sage-soft); }
   .mood-btn img, .mood-btn .mood-marble { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 6px; margin-bottom: 8px; }
   .mood-btn .mood-marble { background: linear-gradient(90deg, #1a4a35 26%, #f7f3ec 26%); }
+  .mood-btn .mood-auto { display: flex; aspect-ratio: 8 / 5; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+  .mood-btn .mood-auto img { width: 50%; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 0; }
   .mood-btn .mood-on { display: none; float: right; font-size: 11px; font-weight: 400; color: var(--sage); }
   .mood-btn[aria-pressed="true"] .mood-on { display: inline; }
 </style>
 <script>
 /* Set the look before first paint so it never flashes */
-var LOOK_DEFAULT = 'lemon', lookFirst = LOOK_DEFAULT;
-try { lookFirst = localStorage.getItem('dashboard_theme') || LOOK_DEFAULT; } catch (e) {}
+var LOOK_DEFAULT = 'auto', lookFirst = LOOK_DEFAULT;
+// "auto" follows the clock, in step with the greeting: evening starts at 5pm
+function lookByClock() { var h = new Date().getHours(); return h >= 6 && h < 17 ? 'lemon' : 'dusk'; }
+try { lookFirst = localStorage.getItem('dashboard_mood') || LOOK_DEFAULT; } catch (e) {}
+if (['lemon', 'dusk', 'disco', 'marble'].indexOf(lookFirst) === -1) lookFirst = lookByClock();
 if (lookFirst !== 'marble') document.documentElement.setAttribute('data-theme', lookFirst);
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -3173,12 +3182,13 @@ if (lookFirst !== 'marble') document.documentElement.setAttribute('data-theme', 
         </div>
         <div class="card-body">
           <div class="settings-label">Pick your mood</div>
-          <div class="settings-sub" style="margin-bottom:12px;">Saved on this device only</div>
+          <div class="settings-sub" style="margin-bottom:12px;">Day &amp; Night shows Lemon Coast from 6am and Neon Dusk from 5pm. Saved on this device only</div>
           <div class="mood-grid" id="mood-grid">
-            <button type="button" class="mood-btn" data-look="lemon" aria-pressed="false" onclick="setLook('dashboard_theme','lemon')"><img src="lemon-thumb.jpg" alt="" loading="lazy">Lemon Coast<span class="mood-on">On</span></button>
-            <button type="button" class="mood-btn" data-look="dusk" aria-pressed="false" onclick="setLook('dashboard_theme','dusk')"><img src="dusk-thumb.jpg" alt="" loading="lazy">Neon Dusk<span class="mood-on">On</span></button>
-            <button type="button" class="mood-btn" data-look="disco" aria-pressed="false" onclick="setLook('dashboard_theme','disco')"><img src="disco-thumb.jpg" alt="" loading="lazy">Disco Hour<span class="mood-on">On</span></button>
-            <button type="button" class="mood-btn" data-look="marble" aria-pressed="false" onclick="setLook('dashboard_theme','marble')"><span class="mood-marble"></span>Marble<span class="mood-on">On</span></button>
+            <button type="button" class="mood-btn" data-look="auto" aria-pressed="false" onclick="setLook('dashboard_mood','auto')"><span class="mood-auto"><img src="lemon-thumb.jpg" alt="" loading="lazy"><img src="dusk-thumb.jpg" alt="" loading="lazy"></span>Day &amp; Night<span class="mood-on">On</span></button>
+            <button type="button" class="mood-btn" data-look="lemon" aria-pressed="false" onclick="setLook('dashboard_mood','lemon')"><img src="lemon-thumb.jpg" alt="" loading="lazy">Lemon Coast<span class="mood-on">On</span></button>
+            <button type="button" class="mood-btn" data-look="dusk" aria-pressed="false" onclick="setLook('dashboard_mood','dusk')"><img src="dusk-thumb.jpg" alt="" loading="lazy">Neon Dusk<span class="mood-on">On</span></button>
+            <button type="button" class="mood-btn" data-look="disco" aria-pressed="false" onclick="setLook('dashboard_mood','disco')"><img src="disco-thumb.jpg" alt="" loading="lazy">Disco Hour<span class="mood-on">On</span></button>
+            <button type="button" class="mood-btn" data-look="marble" aria-pressed="false" onclick="setLook('dashboard_mood','marble')"><span class="mood-marble"></span>Marble<span class="mood-on">On</span></button>
           </div>
           <div class="settings-row">
             <div><div class="settings-label">Moving background</div><div class="settings-sub">Off shows a still photo</div></div>
@@ -7342,15 +7352,16 @@ function lookSet(key, value) { try { localStorage.setItem(key, value); } catch (
 var PHOTO_LOOKS = ['lemon', 'dusk', 'disco'];
 
 function applyLook() {
-  var theme = lookGet('dashboard_theme', LOOK_DEFAULT);
-  if (theme !== 'marble' && PHOTO_LOOKS.indexOf(theme) === -1) theme = LOOK_DEFAULT;
+  var choice = lookGet('dashboard_mood', LOOK_DEFAULT);
+  if (choice !== 'marble' && PHOTO_LOOKS.indexOf(choice) === -1) choice = 'auto';
+  var theme = choice === 'auto' ? lookByClock() : choice;
   var photo = theme !== 'marble';
   var motion = lookGet('dashboard_motion', 'on');
   if (photo) document.documentElement.setAttribute('data-theme', theme);
   else document.documentElement.removeAttribute('data-theme');
 
   var motionSel = document.getElementById('look-motion');
-  document.querySelectorAll('#mood-grid .mood-btn').forEach(function(b) { b.setAttribute('aria-pressed', String(b.dataset.look === theme)); });
+  document.querySelectorAll('#mood-grid .mood-btn').forEach(function(b) { b.setAttribute('aria-pressed', String(b.dataset.look === choice)); });
   if (motionSel) { motionSel.value = motion; motionSel.disabled = !photo; }
 
   // Phones and data-saver get the still photo and never download the video.
@@ -7380,6 +7391,7 @@ function applyLook() {
 }
 function setLook(key, value) { lookSet(key, value); applyLook(); }
 document.addEventListener('visibilitychange', applyLook);
+setInterval(applyLook, 60 * 1000); // switches day and night while the page stays open
 window.matchMedia('(max-width: 768px)').addEventListener('change', applyLook);
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', applyLook);
 applyLook();
