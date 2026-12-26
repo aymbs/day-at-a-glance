@@ -2523,10 +2523,10 @@
   .cl-foot { text-align:center; font-family:var(--font-display); font-style:italic; font-size:17px; color:var(--ink2); margin:22px 0 6px; }
 
   /* ══ THEME: DISCO HOUR ══
-     Active when <html data-theme="disco">. Re-maps the palette variables, so the
+     Active for data-theme="disco", and shared with "dusk" as the dark base. Re-maps the palette variables, so the
      original marble look stays intact underneath (Settings → Look). */
-  #disco-bg { display: none; }
-  html[data-theme="disco"] {
+  #look-bg { display: none; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) {
     color-scheme: dark;
     --sage:       #6fe6df;
     --sage-mid:   #45d0c8;
@@ -2553,55 +2553,55 @@
     --disco-on:    #05201f;
     --amber-soft:  rgba(255,210,122,0.14);
   }
-  html[data-theme="disco"] { background: #0c0814; }
-  html[data-theme="disco"] body { background: none; } /* must stay clear: #disco-bg sits behind it */
-  html[data-theme="disco"] #disco-bg { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  #disco-bg img, #disco-bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 0; }
-  #disco-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(12,8,20,0.78) 25%, rgba(12,8,20,0) 62%), linear-gradient(to bottom, rgba(12,8,20,0) 45%, rgba(12,8,20,0.7)); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) { background: #0c0814; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) body { background: none; } /* must stay clear: #look-bg sits behind it */
+  html:is([data-theme="disco"], [data-theme="dusk"]) #look-bg { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  #look-bg img, #look-bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 0; }
+  #look-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(12,8,20,0.78) 25%, rgba(12,8,20,0) 62%), linear-gradient(to bottom, rgba(12,8,20,0) 45%, rgba(12,8,20,0.7)); }
   /* Only the Daily view gets the full light show; working pages are calmer */
-  html[data-theme="disco"] body:not(:has(#view-daily.active)) #disco-bg::after { background: rgba(12,8,20,0.66); }
-  html[data-theme="disco"] #sidebar { background: rgba(10,6,18,0.86); border-right: 1px solid rgba(255,255,255,0.08); }
-  html[data-theme="disco"] .nav-section-label { color: rgba(255,255,255,0.6); }
-  html[data-theme="disco"] .nav-item { color: rgba(255,255,255,0.8); }
-  html[data-theme="disco"] .nav-item.active { color: #fff; }
-  html[data-theme="disco"] .sidebar-brand .brand-date, html[data-theme="disco"] .gcal-status { color: rgba(255,255,255,0.7); }
-  html[data-theme="disco"] #main { background: none; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) body:not(:has(#view-daily.active)) #look-bg::after { background: rgba(12,8,20,0.66); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #sidebar { background: rgba(10,6,18,0.86); border-right: 1px solid rgba(255,255,255,0.08); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .nav-section-label { color: rgba(255,255,255,0.6); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .nav-item { color: rgba(255,255,255,0.8); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .nav-item.active { color: #fff; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .sidebar-brand .brand-date, html:is([data-theme="disco"], [data-theme="dusk"]) .gcal-status { color: rgba(255,255,255,0.7); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #main { background: none; }
   /* Daily view opens on the ball */
-  html[data-theme="disco"] #view-daily .page-header { min-height: min(44vh, 400px); display: flex; flex-direction: column; justify-content: flex-start; }
-  html[data-theme="disco"] #view-daily .page-header > * { max-width: min(520px, 48%); }
-  html[data-theme="disco"] #view-daily .page-header h2 { font-size: clamp(40px, 4.6vw, 64px); line-height: 1; margin-bottom: 8px; }
-  html[data-theme="disco"] #view-daily #daily-quote { font-size: 19px !important; opacity: 1 !important; border-left-color: var(--blush-mid) !important; }
-  html[data-theme="disco"] .page-header .sub { color: var(--ink2); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #view-daily .page-header { min-height: min(44vh, 400px); display: flex; flex-direction: column; justify-content: flex-start; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #view-daily .page-header > * { max-width: min(520px, 48%); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #view-daily .page-header h2 { font-size: clamp(40px, 4.6vw, 64px); line-height: 1; margin-bottom: 8px; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #view-daily #daily-quote { font-size: 19px !important; opacity: 1 !important; border-left-color: var(--blush-mid) !important; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .page-header .sub { color: var(--ink2); }
   /* Tinted panels sit over the photo, so give them a solid base */
-  html[data-theme="disco"] .intention-card, html[data-theme="disco"] .pomodoro-card, html[data-theme="disco"] .pg-daily, html[data-theme="disco"] .pg-hero, html[data-theme="disco"] .cl-hero {
+  html:is([data-theme="disco"], [data-theme="dusk"]) .intention-card, html:is([data-theme="disco"], [data-theme="dusk"]) .pomodoro-card, html:is([data-theme="disco"], [data-theme="dusk"]) .pg-daily, html:is([data-theme="disco"], [data-theme="dusk"]) .pg-hero, html:is([data-theme="disco"], [data-theme="dusk"]) .cl-hero {
     background: linear-gradient(135deg, rgba(111,230,223,0.16), rgba(255,95,168,0.18)), rgba(17,11,27,0.9);
     border-color: rgba(111,230,223,0.35);
   }
-  html[data-theme="disco"] .cl-card.daily { background: linear-gradient(135deg, rgba(111,230,223,0.22), rgba(201,178,255,0.16)), rgba(17,11,27,0.92); border-color: rgba(111,230,223,0.45); }
-  html[data-theme="disco"] .page-header .nav-arrow, html[data-theme="disco"] .page-header .today-pill,
-  html[data-theme="disco"] .pg-week-btn:not(.active):not(.done), html[data-theme="disco"] .cl-tab:not(.active) { background-color: rgba(17,11,27,0.88); }
-  html[data-theme="disco"] .goal-card, html[data-theme="disco"] .cs-card, html[data-theme="disco"] .day-col-w { background-color: rgba(17,11,27,0.88); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .cl-card.daily { background: linear-gradient(135deg, rgba(111,230,223,0.22), rgba(201,178,255,0.16)), rgba(17,11,27,0.92); border-color: rgba(111,230,223,0.45); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .page-header .nav-arrow, html:is([data-theme="disco"], [data-theme="dusk"]) .page-header .today-pill,
+  html:is([data-theme="disco"], [data-theme="dusk"]) .pg-week-btn:not(.active):not(.done), html:is([data-theme="disco"], [data-theme="dusk"]) .cl-tab:not(.active) { background-color: rgba(17,11,27,0.88); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .goal-card, html:is([data-theme="disco"], [data-theme="dusk"]) .cs-card, html:is([data-theme="disco"], [data-theme="dusk"]) .day-col-w { background-color: rgba(17,11,27,0.88); }
   /* Anything floating above other content must be opaque */
-  html[data-theme="disco"] #edit-modal > div, html[data-theme="disco"] #goodreads-modal > div,
-  html[data-theme="disco"] .book-modal, html[data-theme="disco"] .wo-type-picker, html[data-theme="disco"] .sticky-add-bar { background: var(--disco-solid) !important; }
-  html[data-theme="disco"] #edit-modal, html[data-theme="disco"] #goodreads-modal { background: rgba(0,0,0,0.65) !important; }
-  html[data-theme="disco"] select option { background: var(--disco-solid); color: var(--ink); }
-  html[data-theme="disco"] ::placeholder { color: var(--ink3); opacity: 1; }
-  html[data-theme="disco"] .mobile-menu-btn { background: var(--disco-solid); color: var(--ink); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #edit-modal > div, html:is([data-theme="disco"], [data-theme="dusk"]) #goodreads-modal > div,
+  html:is([data-theme="disco"], [data-theme="dusk"]) .book-modal, html:is([data-theme="disco"], [data-theme="dusk"]) .wo-type-picker, html:is([data-theme="disco"], [data-theme="dusk"]) .sticky-add-bar { background: var(--disco-solid) !important; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #edit-modal, html:is([data-theme="disco"], [data-theme="dusk"]) #goodreads-modal { background: rgba(0,0,0,0.65) !important; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) select option { background: var(--disco-solid); color: var(--ink); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) ::placeholder { color: var(--ink3); opacity: 1; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .mobile-menu-btn { background: var(--disco-solid); color: var(--ink); }
   /* The accents are bright here, so text on top of them goes dark */
-  html[data-theme="disco"] :is(.btn-add, .save-settings-btn, .gcal-connect-btn, .inline-save-btn, .book-result-add, .sticky-fab, .sync-toast, .pom-btn.primary, .task-item.done .check-ring,
+  html:is([data-theme="disco"], [data-theme="dusk"]) :is(.btn-add, .save-settings-btn, .gcal-connect-btn, .inline-save-btn, .book-result-add, .sticky-fab, .sticky-note-count, .sync-toast, .pom-btn.primary, .task-item.done .check-ring,
     .ms-day.today-d, .pg-week-btn.active, .pg-set.on, .cl-tab.active, .cons-chip.full, .cl-chip.full, .book-modal-btn.primary),
-  html[data-theme="disco"] :is(.pg-day, .pg-daily).done .pg-prog,
-  html[data-theme="disco"] .today-pill:hover, html[data-theme="disco"] .book-done-btn:hover,
-  html[data-theme="disco"] .cl-item input:checked + .cl-box::after,
-  html[data-theme="disco"] [style*="background:var(--sage);color:white"] { color: var(--disco-on) !important; }
-  html[data-theme="disco"] #task-form, html[data-theme="disco"] #wpri-form { background: var(--cream); }
-  html[data-theme="disco"] .carried-badge { color: var(--gold); border-color: rgba(255,210,122,0.35); }
-  html[data-theme="disco"] .task-item.done { opacity: 0.62; }
-  html[data-theme="disco"] .gi-mind { background: var(--gold-soft); color: var(--gold); }
-  html[data-theme="disco"] .card:hover { box-shadow: 0 6px 28px rgba(255,95,168,0.22), 0 2px 8px rgba(0,0,0,0.4) !important; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) :is(.pg-day, .pg-daily).done .pg-prog,
+  html:is([data-theme="disco"], [data-theme="dusk"]) .today-pill:hover, html:is([data-theme="disco"], [data-theme="dusk"]) .book-done-btn:hover,
+  html:is([data-theme="disco"], [data-theme="dusk"]) .cl-item input:checked + .cl-box::after,
+  html:is([data-theme="disco"], [data-theme="dusk"]) [style*="background:var(--sage);color:white"] { color: var(--disco-on) !important; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) #task-form, html:is([data-theme="disco"], [data-theme="dusk"]) #wpri-form { background: var(--cream); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .carried-badge { color: var(--gold); border-color: rgba(255,210,122,0.35); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .task-item.done { opacity: 0.62; }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .gi-mind { background: var(--gold-soft); color: var(--gold); }
+  html:is([data-theme="disco"], [data-theme="dusk"]) .card:hover { box-shadow: 0 6px 28px rgba(255,95,168,0.22), 0 2px 8px rgba(0,0,0,0.4) !important; }
   /* Sticky notes stay paper: give them the original palette back */
-  html[data-theme="disco"] .sticky-note {
+  html:is([data-theme="disco"], [data-theme="dusk"]) .sticky-note {
     color-scheme: light;
     --sage: #1a4a35; --sage-mid: #2d6e52; --sage-light: #5a9e7a; --sage-soft: #e8f2ec;
     --blush-mid: #e07090; --blush-soft: #fdf0f4; --blush-deep: #c04070;
@@ -2610,24 +2610,129 @@
     color: var(--ink);
   }
   @media (max-width: 768px) {
-    #disco-bg img { object-position: 74% 0; }
-    html[data-theme="disco"] #disco-bg::after { background: linear-gradient(to bottom, rgba(12,8,20,0.55), rgba(12,8,20,0.8)); }
-    html[data-theme="disco"] #view-daily .page-header { min-height: 0; }
-    html[data-theme="disco"] #view-daily .page-header > * { max-width: 100%; }
-    html[data-theme="disco"] #view-daily .page-header h2 { font-size: 40px; }
+    #look-bg img { object-position: 74% 0; }
+    html:is([data-theme="disco"], [data-theme="dusk"]) #look-bg::after { background: linear-gradient(to bottom, rgba(12,8,20,0.55), rgba(12,8,20,0.8)); }
+    html:is([data-theme="disco"], [data-theme="dusk"]) #view-daily .page-header { min-height: 0; }
+    html:is([data-theme="disco"], [data-theme="dusk"]) #view-daily .page-header > * { max-width: 100%; }
+    html:is([data-theme="disco"], [data-theme="dusk"]) #view-daily .page-header h2 { font-size: 40px; }
   }
+
+  /* ══ THEME: LEMON COAST (default) ══
+     A light theme: teal, lemon and coral over an Amalfi-style photo. */
+  html[data-theme="lemon"] {
+    --sage:       #0b5a6e;
+    --sage-mid:   #147a90;
+    --sage-light: #6fb3c1;
+    --sage-soft:  #e0f1f4;
+    --blush:      #f7b59c;
+    --blush-mid:  #ec7046;
+    --blush-soft: #fdeee7;
+    --blush-deep: #b8431c;
+    --cream:      #f3f8f9;
+    --cream-mid:  #e3edef;
+    --cream-dark: #c5d8dc;
+    --gold:       #e0a800;
+    --gold-soft:  #fff4cc;
+    --gold-mid:   #ffd23f;
+    --bark:       #0a3444;
+    --bark-light: #557480;
+    --bark-soft:  #e8f0f2;
+    --ink:        #0b3342;
+    --ink2:       #33525e;
+    --ink3:       #4d6873;
+    background: #cfe6ee;
+  }
+  html[data-theme="lemon"] body { background: none; } /* must stay clear: #look-bg sits behind it */
+  html[data-theme="lemon"] #look-bg { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  /* The photo starts at the sidebar and rides up a little, so the sea shows above the cards */
+  html[data-theme="lemon"] #look-bg img, html[data-theme="lemon"] #look-bg video { left: var(--sidebar-w); top: -10%; width: calc(100% - var(--sidebar-w)); height: 112%; object-position: 0 50%; }
+  html[data-theme="lemon"] #look-bg::after { background: linear-gradient(to right, rgba(240,248,250,0.5) var(--sidebar-w), rgba(240,248,250,0) 58%); }
+  html[data-theme="lemon"] body:not(:has(#view-daily.active)) #look-bg::after { background: rgba(238,247,249,0.8); }
+  html[data-theme="lemon"] #sidebar { background: linear-gradient(165deg, #0a4355 0%, #0b5a6e 65%, #083444 100%); }
+  html[data-theme="lemon"] .nav-section-label { color: rgba(255,255,255,0.72); }
+  html[data-theme="lemon"] .nav-item { color: rgba(255,255,255,0.88); }
+  html[data-theme="lemon"] .nav-item.active { color: #fff; border-left-color: var(--gold-mid); }
+  html[data-theme="lemon"] .sidebar-brand .brand-date, html[data-theme="lemon"] .gcal-status { color: rgba(255,255,255,0.78); }
+  html[data-theme="lemon"] #main { background: none; }
+  html[data-theme="lemon"] #view-daily .page-header { min-height: min(50vh, 450px); display: flex; flex-direction: column; justify-content: flex-start; }
+  html[data-theme="lemon"] #view-daily .page-header > * { max-width: min(340px, 34%); }
+  html[data-theme="lemon"] #view-daily .page-header h2 { font-size: clamp(36px, 3.4vw, 50px); line-height: 1.02; margin-bottom: 8px; }
+  html[data-theme="lemon"] #view-daily #daily-quote { font-size: 18px !important; opacity: 1 !important; color: var(--ink) !important; border-left-color: var(--blush-mid) !important; }
+  html[data-theme="lemon"] .page-header .sub { color: var(--ink2); }
+  html[data-theme="lemon"] .page-header .nav-arrow, html[data-theme="lemon"] .page-header .today-pill { background-color: #fff; }
+  html[data-theme="lemon"] .page-header .today-pill:hover { background-color: var(--sage); }
+  html[data-theme="lemon"] .intention-card { background: linear-gradient(135deg, #e3f4f6, #fff6d6); border-color: #9fcdd6; }
+  html[data-theme="lemon"] .card:hover { box-shadow: 0 6px 24px rgba(11,90,110,0.16), 0 2px 6px rgba(11,90,110,0.08) !important; }
+  html[data-theme="lemon"] ::placeholder { color: var(--ink3); opacity: 1; }
+  @media (max-width: 768px) {
+    html[data-theme="lemon"] #look-bg img { left: 0; top: 0; width: 100%; height: 100%; object-position: 52% 0; }
+    html[data-theme="lemon"] #look-bg::after { background: linear-gradient(to bottom, rgba(240,248,250,0.72), rgba(240,248,250,0.45)); }
+    html[data-theme="lemon"] #view-daily .page-header { min-height: 0; }
+    html[data-theme="lemon"] #view-daily .page-header > * { max-width: 100%; }
+    html[data-theme="lemon"] #view-daily .page-header h2 { font-size: 40px; }
+  }
+
+  /* ══ THEME: NEON DUSK ══
+     Shares every dark-theme rule with Disco Hour above, then sets its own palette and photo. */
+  html[data-theme="dusk"] {
+    --sage:       #5be3d4;
+    --sage-mid:   #35c9bb;
+    --sage-light: #2b6670;
+    --sage-soft:  rgba(91,227,212,0.13);
+    --blush:      #ffa58c;
+    --blush-mid:  #ff5f9e;
+    --blush-soft: rgba(255,95,158,0.15);
+    --blush-deep: #ff85b0;
+    --gold:       #ffb86b;
+    --gold-soft:  rgba(255,184,107,0.16);
+    --gold-mid:   #ffcf97;
+    --bark-light: #ffb089;
+    --bark-soft:  rgba(255,176,137,0.15);
+    --white:      rgba(20,14,38,0.87);
+    --disco-solid: #1a1330;
+    background: #0b0a1c;
+  }
+  html[data-theme="dusk"] #sidebar { background: rgba(12,9,28,0.86); }
+  html[data-theme="dusk"] #look-bg img, html[data-theme="dusk"] #look-bg video { top: -14%; height: 116%; object-position: 40% 0; }
+  html[data-theme="dusk"] #look-bg::after { background: linear-gradient(to right, rgba(11,10,28,0.72) 22%, rgba(11,10,28,0) 58%), linear-gradient(to bottom, rgba(11,10,28,0) 50%, rgba(11,10,28,0.6)); }
+  html[data-theme="dusk"] body:not(:has(#view-daily.active)) #look-bg::after { background: rgba(11,10,28,0.64); }
+  html[data-theme="dusk"] #view-daily .page-header { min-height: min(52vh, 480px); }
+  html[data-theme="dusk"] #view-daily .page-header > * { max-width: min(440px, 44%); }
+  html[data-theme="dusk"] #view-daily .page-header h2 { font-size: clamp(38px, 3.9vw, 56px); }
+  html[data-theme="dusk"] .card:hover { box-shadow: 0 6px 28px rgba(255,133,92,0.2), 0 2px 8px rgba(0,0,0,0.4) !important; }
+  @media (max-width: 768px) {
+    html[data-theme="dusk"] #look-bg img { top: 0; height: 100%; object-position: 30% 0; }
+    html[data-theme="dusk"] #look-bg::after { background: linear-gradient(to bottom, rgba(11,10,28,0.5), rgba(11,10,28,0.78)); }
+    html[data-theme="dusk"] #view-daily .page-header { min-height: 0; }
+    html[data-theme="dusk"] #view-daily .page-header > * { max-width: 100%; }
+    html[data-theme="dusk"] #view-daily .page-header h2 { font-size: 40px; }
+  }
+
+  /* ── Mood picker (Settings → Look) ── */
+  .mood-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .mood-btn { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--ink); text-align: left; padding: 6px 6px 10px; background: var(--cream); border: 2px solid var(--cream-dark); border-radius: var(--r); cursor: pointer; transition: border-color 0.2s; }
+  .mood-btn:hover { border-color: var(--sage-mid); }
+  .mood-btn:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+  .mood-btn[aria-pressed="true"] { border-color: var(--sage); background: var(--sage-soft); }
+  .mood-btn img, .mood-btn .mood-marble { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 6px; margin-bottom: 8px; }
+  .mood-btn .mood-marble { background: linear-gradient(90deg, #1a4a35 26%, #f7f3ec 26%); }
+  .mood-btn .mood-on { display: none; float: right; font-size: 11px; font-weight: 400; color: var(--sage); }
+  .mood-btn[aria-pressed="true"] .mood-on { display: inline; }
 </style>
 <script>
 /* Set the look before first paint so it never flashes */
-try { if ((localStorage.getItem('dashboard_theme') || 'disco') === 'disco') document.documentElement.setAttribute('data-theme', 'disco'); } catch (e) { document.documentElement.setAttribute('data-theme', 'disco'); }
+var LOOK_DEFAULT = 'lemon', lookFirst = LOOK_DEFAULT;
+try { lookFirst = localStorage.getItem('dashboard_theme') || LOOK_DEFAULT; } catch (e) {}
+if (lookFirst !== 'marble') document.documentElement.setAttribute('data-theme', lookFirst);
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 </head>
 <body>
 
-<!-- Disco Hour background (applyLook() adds the video) -->
-<div id="disco-bg" aria-hidden="true"><img src="disco-poster.jpg" alt=""></div>
+<!-- Theme background: applyLook() swaps the photo and adds the video -->
+<div id="look-bg" aria-hidden="true"><img alt=""></div>
+<script>if (lookFirst !== 'marble') document.querySelector('#look-bg img').src = lookFirst + '-poster.jpg';</script>
 
 <!-- SIDEBAR -->
 <nav id="sidebar" role="navigation" aria-label="Dashboard navigation">
@@ -3044,13 +3149,17 @@ try { if ((localStorage.getItem('dashboard_theme') || 'disco') === 'disco') docu
           <div class="card-title"><i class="ti ti-palette" aria-hidden="true"></i> Look</div>
         </div>
         <div class="card-body">
-          <div class="settings-row">
-            <div><div class="settings-label">Theme</div><div class="settings-sub">Saved on this device only</div></div>
-            <select class="settings-input" id="look-theme" aria-label="Theme" onchange="setLook('dashboard_theme', this.value)"><option value="disco">Disco Hour</option><option value="marble">Marble</option></select>
+          <div class="settings-label">Pick your mood</div>
+          <div class="settings-sub" style="margin-bottom:12px;">Saved on this device only</div>
+          <div class="mood-grid" id="mood-grid">
+            <button type="button" class="mood-btn" data-look="lemon" aria-pressed="false" onclick="setLook('dashboard_theme','lemon')"><img src="lemon-thumb.jpg" alt="" loading="lazy">Lemon Coast<span class="mood-on">On</span></button>
+            <button type="button" class="mood-btn" data-look="dusk" aria-pressed="false" onclick="setLook('dashboard_theme','dusk')"><img src="dusk-thumb.jpg" alt="" loading="lazy">Neon Dusk<span class="mood-on">On</span></button>
+            <button type="button" class="mood-btn" data-look="disco" aria-pressed="false" onclick="setLook('dashboard_theme','disco')"><img src="disco-thumb.jpg" alt="" loading="lazy">Disco Hour<span class="mood-on">On</span></button>
+            <button type="button" class="mood-btn" data-look="marble" aria-pressed="false" onclick="setLook('dashboard_theme','marble')"><span class="mood-marble"></span>Marble<span class="mood-on">On</span></button>
           </div>
           <div class="settings-row">
-            <div><div class="settings-label">Spinning disco ball</div><div class="settings-sub">Off shows a still photo</div></div>
-            <select class="settings-input" id="look-motion" aria-label="Spinning disco ball" onchange="setLook('dashboard_motion', this.value)"><option value="on">On</option><option value="off">Off</option></select>
+            <div><div class="settings-label">Moving background</div><div class="settings-sub">Off shows a still photo</div></div>
+            <select class="settings-input" id="look-motion" aria-label="Moving background" onchange="setLook('dashboard_motion', this.value)"><option value="on">On</option><option value="off">Off</option></select>
           </div>
         </div>
       </div>
@@ -7042,37 +7151,44 @@ syncNow(); // safe to call automatically: merges rather than overwrites
 updateStickyCount();
 
 // ──────────────────────────────────────────
-// LOOK: DISCO HOUR / MARBLE
+// LOOK: LEMON COAST / NEON DUSK / DISCO HOUR / MARBLE
 // Device-local on purpose: these keys live outside S, so sync never sees them.
 // ──────────────────────────────────────────
 function lookGet(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
 function lookSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
 
+// Photo themes load <name>-poster.jpg and <name>-loop.mp4. Marble has neither.
+var PHOTO_LOOKS = ['lemon', 'dusk', 'disco'];
+
 function applyLook() {
-  var theme = lookGet('dashboard_theme', 'disco');
+  var theme = lookGet('dashboard_theme', LOOK_DEFAULT);
+  if (theme !== 'marble' && PHOTO_LOOKS.indexOf(theme) === -1) theme = LOOK_DEFAULT;
+  var photo = theme !== 'marble';
   var motion = lookGet('dashboard_motion', 'on');
-  if (theme === 'disco') document.documentElement.setAttribute('data-theme', 'disco');
+  if (photo) document.documentElement.setAttribute('data-theme', theme);
   else document.documentElement.removeAttribute('data-theme');
 
-  var themeSel = document.getElementById('look-theme');
   var motionSel = document.getElementById('look-motion');
-  if (themeSel) themeSel.value = theme;
-  if (motionSel) { motionSel.value = motion; motionSel.disabled = theme !== 'disco'; }
+  document.querySelectorAll('#mood-grid .mood-btn').forEach(function(b) { b.setAttribute('aria-pressed', String(b.dataset.look === theme)); });
+  if (motionSel) { motionSel.value = motion; motionSel.disabled = !photo; }
 
   // Phones and data-saver get the still photo and never download the video.
   var small = window.matchMedia('(max-width: 768px)').matches;
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saver = !!(navigator.connection && navigator.connection.saveData);
-  var wantVideo = theme === 'disco' && motion === 'on' && !small && !calm && !saver;
-  var box = document.getElementById('disco-bg');
+  var wantVideo = photo && motion === 'on' && !small && !calm && !saver;
+  var box = document.getElementById('look-bg');
   if (!box) return;
+  var img = box.querySelector('img');
+  if (photo && img.getAttribute('src') !== theme + '-poster.jpg') img.src = theme + '-poster.jpg';
   var vid = box.querySelector('video');
+  if (vid && vid.getAttribute('src') !== theme + '-loop.mp4') { vid.pause(); vid.remove(); vid = null; }
   if (wantVideo && !vid) {
     vid = document.createElement('video');
     vid.muted = true; vid.loop = true; vid.playsInline = true;
     vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
-    vid.src = 'disco-loop.mp4';
-    vid.onerror = function() { vid.remove(); };
+    vid.src = theme + '-loop.mp4';
+    vid.onerror = function() { this.remove(); };
     box.appendChild(vid);
   }
   if (!wantVideo && vid) { vid.pause(); vid.remove(); vid = null; }
