@@ -3505,7 +3505,7 @@ function restoreBackup() {
 var SYNC_TOKEN = 'R9pamfO0vJHFV55HqHisJwMJsntZrLIK';
 var SYNC_ENDPOINT = '/api/sync';
 var SYNC_FIELDS = ['tasks', 'weeklyPriorities', 'goals', 'reminders', 'stickyNotes', 'books', 'workouts',
-  'notes', 'workoutLogs', 'intention', 'pomSessions', 'guides', 'workoutProgramLog', 'cleaningChecks', 'habits', 'settings', '_deletedLabels'];
+  'notes', 'workoutLogs', 'intention', 'pomSessions', 'guides', 'workoutProgramLog', 'cleaningChecks', 'habits', 'settings', '_deletedLabels', '_deletedIds'];
 var SYNC_ID_ARRAYS = ['tasks', 'weeklyPriorities', 'goals', 'reminders', 'stickyNotes', 'books', 'workouts'];
 var SYNC_DATE_MAPS = ['notes', 'workoutLogs', 'intention', 'pomSessions', 'guides', 'workoutProgramLog', 'cleaningChecks'];
 var _syncInFlight = false;
@@ -3625,6 +3625,9 @@ function syncMergeState(base, local, remote) {
   out.habits = syncMergeHabits(base.habits, local.habits, remote.habits);
   out.settings = syncMergeSettings(base.settings, local.settings, remote.settings);
   out._deletedLabels = syncUniq([].concat(local._deletedLabels || [], remote._deletedLabels || []));
+  out._deletedIds = syncUniq([].concat(local._deletedIds || [], remote._deletedIds || []));
+  // A deleted task stays deleted, including copies another device carried forward from it
+  out.tasks = removeDeletedTasks(out.tasks, out._deletedIds);
   return out;
 }
 
@@ -4009,7 +4012,7 @@ function greeting() {
 // INIT
 // ──────────────────────────────────────────
 
-// Permanently deleted task labels - these can never come back
+// Zombie task names from the old sync era (see NAME_PURGE_BEFORE below)
 var DELETED_TASK_BLACKLIST = [
   'confirm dylan start time wednesday',
   'send tech week schedule to abby/laray',
@@ -4040,14 +4043,27 @@ var DELETED_TASK_BLACKLIST = [
   'confirm dylan start time'
 ];
 
+// Deletion used to be remembered by NAME (S._deletedLabels plus the list above), which
+// silently removed any later task with the same wording. It is now remembered by id
+// (S._deletedIds). The old name lists only match tasks first created before the change,
+// so old leftovers stay gone and every name can be used again.
+var NAME_PURGE_BEFORE = '2026-12-25';
+
+// A carried copy belongs to the original it was copied from
+function taskRootId(t) { return t.carriedFrom || t.id; }
+
+function removeDeletedTasks(tasks, deletedIds) {
+  var gone = new Set(deletedIds || []);
+  return (tasks || []).filter(function(t) { return !gone.has(taskRootId(t)); });
+}
+
 function purgeBlacklistedTasks() {
   if (!S.tasks || !S.tasks.length) return;
   var before = S.tasks.length;
-  S.tasks = S.tasks.filter(function(t) {
-    var lbl = t.label.toLowerCase().trim();
-    if (DELETED_TASK_BLACKLIST.indexOf(lbl) !== -1) return false;
-    if (S._deletedLabels && S._deletedLabels.indexOf(lbl) !== -1) return false;
-    return true;
+  var oldNames = new Set(DELETED_TASK_BLACKLIST.concat(S._deletedLabels || []));
+  S.tasks = removeDeletedTasks(S.tasks, S._deletedIds).filter(function(t) {
+    var created = t.carriedDate || t.date;
+    return !(created < NAME_PURGE_BEFORE && oldNames.has(t.label.toLowerCase().trim()));
   });
   if (S.tasks.length !== before) {
     console.log('Purged ' + (before - S.tasks.length) + ' blacklisted tasks');
@@ -4305,20 +4321,14 @@ function onTaskDragEnd(e) {
 function deleteTask(id) {
   var task = S.tasks.find(function(t) { return t.id === id; });
   if (!task) return;
-  var label = task.label.toLowerCase().trim();
-  
-  // Add to user's personal blacklist so it never comes back via sync
-  if (!S._deletedLabels) S._deletedLabels = [];
-  if (S._deletedLabels.indexOf(label) === -1) S._deletedLabels.push(label);
-  
-  // Remove this task, its original, AND all copies with the same label
-  S.tasks = S.tasks.filter(function(t) {
-    if (t.id === id) return false;
-    if (task.carriedFrom && t.id === task.carriedFrom) return false;
-    if (t.carriedFrom && t.label.toLowerCase().trim() === label && !t.done) return false;
-    if (!task.carriedFrom && t.carriedFrom && t.label.toLowerCase().trim() === label && !t.done) return false;
-    return true;
+
+  // This task, plus any unfinished duplicate up to its date (carry-over would bring those back)
+  var roots = [taskRootId(task)];
+  S.tasks.forEach(function(t) {
+    if (!t.done && t.date <= task.date && sameTask(task, t)) roots.push(taskRootId(t));
   });
+  S._deletedIds = syncUniq((S._deletedIds || []).concat(roots));
+  S.tasks = removeDeletedTasks(S.tasks, S._deletedIds);
   save(); renderTasks(); updateStats();
 }
 
