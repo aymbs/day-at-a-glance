@@ -40,6 +40,11 @@
     --wo-pilates: #c8a4a8; --wo-pilates-ink: #2a2118;
     --wo-stretch: #8c7260; --wo-stretch-ink: #ffffff;
     --wo-walk: #c8d9c0; --wo-walk-ink: #2a2118;
+    --sn-cream: #faf6ee; --sn-cream-edge: #d6c8b0; --sn-cream-dot: var(--sn-cream);
+    --sn-sage: #edf2e8; --sn-sage-edge: #c8d9c0; --sn-sage-dot: var(--sn-sage);
+    --sn-blush: #fdf0f1; --sn-blush-edge: #e8b4b8; --sn-blush-dot: var(--sn-blush);
+    --sn-bark: #f5ede6; --sn-bark-edge: #d6bfae; --sn-bark-dot: var(--sn-bark);
+    --sn-lavender: #f0eef8; --sn-lavender-edge: #c8c0e0; --sn-lavender-dot: var(--sn-lavender);
     --sidebar-w:  220px;
     --font-display: 'Cormorant Garamond', Georgia, serif;
     --font-body:    'Jost', sans-serif;
@@ -1939,11 +1944,11 @@
     box-shadow: 0 8px 24px rgba(0,0,0,0.14), 0 2px 6px rgba(0,0,0,0.08);
   }
 
-  .sticky-note.color-cream  { background: #faf6ee; border-top: 3px solid #d6c8b0; }
-  .sticky-note.color-sage   { background: #edf2e8; border-top: 3px solid #c8d9c0; }
-  .sticky-note.color-blush  { background: #fdf0f1; border-top: 3px solid #e8b4b8; }
-  .sticky-note.color-bark   { background: #f5ede6; border-top: 3px solid #d6bfae; }
-  .sticky-note.color-lavender { background: #f0eef8; border-top: 3px solid #c8c0e0; }
+  .sticky-note.color-cream    { background: var(--sn-cream); border-top: 3px solid var(--sn-cream-edge); }
+  .sticky-note.color-sage     { background: var(--sn-sage); border-top: 3px solid var(--sn-sage-edge); }
+  .sticky-note.color-blush    { background: var(--sn-blush); border-top: 3px solid var(--sn-blush-edge); }
+  .sticky-note.color-bark     { background: var(--sn-bark); border-top: 3px solid var(--sn-bark-edge); }
+  .sticky-note.color-lavender { background: var(--sn-lavender); border-top: 3px solid var(--sn-lavender-edge); }
 
   .sticky-note-header {
     display: flex;
@@ -1979,7 +1984,7 @@
     transition: color 0.12s, background 0.12s;
   }
 
-  .sticky-note-action-btn:hover { color: var(--ink); background: rgba(0,0,0,0.06); }
+  .sticky-note-action-btn:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
 
   .sticky-note-text {
     font-family: var(--font-body);
@@ -2038,7 +2043,7 @@
     cursor: pointer;
   }
 
-  .sticky-tool:hover { color: var(--ink); background: rgba(0,0,0,0.06); }
+  .sticky-tool:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
 
   .sticky-note-pinned-badge {
     font-size: 9px;
@@ -2581,6 +2586,11 @@
     --wo-pilates: #c9b2ff; --wo-pilates-ink: #140a1f;
     --wo-stretch: #ffd27a; --wo-stretch-ink: #140a1f;
     --wo-walk: #9cf09a; --wo-walk-ink: #140a1f;
+    --sn-cream: #3a2c14; --sn-cream-edge: #ffd27a; --sn-cream-dot: var(--sn-cream-edge);
+    --sn-sage: #10393c; --sn-sage-edge: #6fe6df; --sn-sage-dot: var(--sn-sage-edge);
+    --sn-blush: #47173a; --sn-blush-edge: #ff5fa8; --sn-blush-dot: var(--sn-blush-edge);
+    --sn-bark: #172750; --sn-bark-edge: #7c9cff; --sn-bark-dot: var(--sn-bark-edge);
+    --sn-lavender: #2d2153; --sn-lavender-edge: #c9b2ff; --sn-lavender-dot: var(--sn-lavender-edge);
     --disco-solid: #171020;
     --disco-on:    #05201f;
     --amber-soft:  rgba(255,210,122,0.14);
@@ -2633,14 +2643,8 @@
   html:is([data-theme="disco"], [data-theme="dusk"]) .gi-mind { background: var(--gold-soft); color: var(--gold); }
   html:is([data-theme="disco"], [data-theme="dusk"]) .card:hover { box-shadow: 0 6px 28px rgba(255,95,168,0.22), 0 2px 8px rgba(0,0,0,0.4) !important; }
   /* Sticky notes stay paper: give them the original palette back */
-  html:is([data-theme="disco"], [data-theme="dusk"]) .sticky-note {
-    color-scheme: light;
-    --sage: #1a4a35; --sage-mid: #2d6e52; --sage-light: #5a9e7a; --sage-soft: #e8f2ec;
-    --blush-mid: #e07090; --blush-soft: #fdf0f4; --blush-deep: #c04070;
-    --cream: #f7f3ec; --cream-mid: #ede7db; --cream-dark: #d6cebe;
-    --bark: #1a1a2e; --ink: #2a2118; --ink2: #6b5a4a; --ink3: #7d6c5d; --white: #fff;
-    color: var(--ink);
-  }
+  /* pasted text can carry its own dark color, which would vanish on a dark note */
+  html:is([data-theme="disco"], [data-theme="dusk"]) .sticky-note-text * { color: inherit !important; background-color: transparent !important; }
   @media (max-width: 768px) {
     #look-bg img { object-position: 74% 0; }
     html:is([data-theme="disco"], [data-theme="dusk"]) #look-bg::after { background: linear-gradient(to bottom, rgba(12,8,20,0.55), rgba(12,8,20,0.8)); }
@@ -2679,6 +2683,11 @@
     --wo-pilates: #f7b59c; --wo-pilates-ink: #4a1c0c;
     --wo-stretch: #ffd23f; --wo-stretch-ink: #3d2e00;
     --wo-walk: #4f7a2c; --wo-walk-ink: #ffffff;
+    --sn-cream: #fff3b8; --sn-cream-edge: #f2bd00; --sn-cream-dot: var(--sn-cream-edge);
+    --sn-sage: #d5f1ee; --sn-sage-edge: #2a9db5; --sn-sage-dot: var(--sn-sage-edge);
+    --sn-blush: #ffdfd0; --sn-blush-edge: #ec7046; --sn-blush-dot: var(--sn-blush-edge);
+    --sn-bark: #f4e6c8; --sn-bark-edge: #c49a55; --sn-bark-dot: var(--sn-bark-edge);
+    --sn-lavender: #dbeafc; --sn-lavender-edge: #5b8fd0; --sn-lavender-dot: var(--sn-lavender-edge);
     background: #cfe6ee;
   }
   html[data-theme="lemon"] body { background: none; } /* must stay clear: #look-bg sits behind it */
@@ -2737,6 +2746,11 @@
     --wo-pilates: #c49bff; --wo-pilates-ink: #140a1f;
     --wo-stretch: #ffb86b; --wo-stretch-ink: #140a1f;
     --wo-walk: #ffa58c; --wo-walk-ink: #140a1f;
+    --sn-cream: #3f2915; --sn-cream-edge: #ffb86b; --sn-cream-dot: var(--sn-cream-edge);
+    --sn-sage: #0e3839; --sn-sage-edge: #35c9bb; --sn-sage-dot: var(--sn-sage-edge);
+    --sn-blush: #48162f; --sn-blush-edge: #ff5f9e; --sn-blush-dot: var(--sn-blush-edge);
+    --sn-bark: #45241f; --sn-bark-edge: #ffa58c; --sn-bark-dot: var(--sn-bark-edge);
+    --sn-lavender: #2b1f4f; --sn-lavender-edge: #c49bff; --sn-lavender-dot: var(--sn-lavender-edge);
     --disco-solid: #1a1330;
     background: #0b0a1c;
   }
@@ -6400,8 +6414,8 @@ let stickyPanelOpen = false;
 let selectedStickyColor = 'cream';
 
 const STICKY_COLORS = {
-  cream: '#faf6ee', sage: '#edf2e8', blush: '#fdf0f1',
-  bark: '#f5ede6', lavender: '#f0eef8'
+  cream: 'var(--sn-cream-dot)', sage: 'var(--sn-sage-dot)', blush: 'var(--sn-blush-dot)',
+  bark: 'var(--sn-bark-dot)', lavender: 'var(--sn-lavender-dot)'
 };
 
 function toggleStickyPanel() {
@@ -7347,11 +7361,11 @@ applyLook();
     <div class="sticky-notes-panel" id="sticky-panel"></div>
     <div class="sticky-add-bar" id="sticky-add-bar">
       <div style="display:flex;gap:5px;align-items:center;">
-        <div class="sticky-color-dot selected" style="background:#faf6ee;" data-color="cream" onclick="selectStickyColor('cream',this)" title="Cream"></div>
-        <div class="sticky-color-dot" style="background:#edf2e8;" data-color="sage" onclick="selectStickyColor('sage',this)" title="Sage"></div>
-        <div class="sticky-color-dot" style="background:#fdf0f1;" data-color="blush" onclick="selectStickyColor('blush',this)" title="Blush"></div>
-        <div class="sticky-color-dot" style="background:#f5ede6;" data-color="bark" onclick="selectStickyColor('bark',this)" title="Bark"></div>
-        <div class="sticky-color-dot" style="background:#f0eef8;" data-color="lavender" onclick="selectStickyColor('lavender',this)" title="Lavender"></div>
+        <div class="sticky-color-dot selected" style="background:var(--sn-cream-dot);" data-color="cream" onclick="selectStickyColor('cream',this)" title="Cream"></div>
+        <div class="sticky-color-dot" style="background:var(--sn-sage-dot);" data-color="sage" onclick="selectStickyColor('sage',this)" title="Sage"></div>
+        <div class="sticky-color-dot" style="background:var(--sn-blush-dot);" data-color="blush" onclick="selectStickyColor('blush',this)" title="Blush"></div>
+        <div class="sticky-color-dot" style="background:var(--sn-bark-dot);" data-color="bark" onclick="selectStickyColor('bark',this)" title="Bark"></div>
+        <div class="sticky-color-dot" style="background:var(--sn-lavender-dot);" data-color="lavender" onclick="selectStickyColor('lavender',this)" title="Lavender"></div>
       </div>
       <button onclick="addStickyNote()" style="font-family:var(--font-body);font-size:12px;font-weight:500;padding:5px 12px;background:var(--sage);color:white;border:none;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;">+ Note</button>
     </div>
